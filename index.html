@@ -821,7 +821,9 @@ function go(){
 }
 function esci(msg){
   if (A && A.queue && A.queue.length){ A.msg = "Prima di uscire aspetta che le catture in coda vengano inviate."; return render(); }
-  ls.del("sess"); ls.del("modo"); S = null; L = { modo:"entra", msg: msg || "", nome:"", soprannome:"", chiediSopr:false }; go();
+  ls.del("sess"); ls.del("modo"); ls.del("m.prove"); ls.del("m.acc");
+  try { Object.keys(localStorage).forEach(k => { if (k.indexOf(LSP + "m.prova.") === 0) localStorage.removeItem(k); }); } catch(e){}
+  S = null; L = { modo:"entra", msg: msg || "", nome:"", soprannome:"", chiediSopr:false }; go();
 }
 async function lInvia(){
   const v = id => (document.getElementById(id) || {}).value || "";
@@ -845,14 +847,14 @@ async function lInvia(){
 /* ---------- Le mie prove ---------- */
 function hOpen(){
   route = { who:"home" }; A = null;
-  H = { prove: ls.get("home." + S.accountId, null), tab: (H && H.tab) || "prove", msg:"" };
+  H = { prove: ls.get("home." + S.accountId, null), t: ls.get("homeT." + S.accountId, null), tab: (H && H.tab) || "prove", msg:"" };
   render(); hLoad();
 }
 async function hLoad(){
   try {
     const r = await call("leMieProve", sAuth());
     if (!H) return;
-    H.prove = r.prove; ls.set("home." + S.accountId, r.prove);
+    H.prove = r.prove; ls.set("home." + S.accountId, r.prove); ls.set("homeT." + S.accountId, Date.now());
     if (S.admin !== r.admin){ S.admin = r.admin; ls.set("sess", S); }
     H.msg = ""; H.t = Date.now(); render();
   } catch(e){
@@ -868,7 +870,9 @@ function aOpen(provaId){
   route = { who:"atleta", provaId };
   A = { provaId, sess: { atletaId: S.accountId, nome: S.vis, pin: S.pin }, prova:null, lanci:[], queue:[], tab:"cartellino", netOk:true, msg:"", err:null, ris:null, risSel:"tutti", cond:null, join:false };
   const c = ls.get(aKey("cache"), null);
-  if (c){ A.prova = c.prova; A.lanci = c.lanci; A.cond = c.cond || null; A.coppia = c.coppia || null; }
+  if (c){ A.prova = c.prova; A.lanci = c.lanci; A.cond = c.cond || null; A.coppia = c.coppia || null; A.t = c.t || null; }
+  const rc = ls.get("ris." + provaId, null);
+  if (rc){ A.ris = rc.data; A.risT = rc.t; }
   A.queue = ls.get(aKey("q"), []);
   window.scrollTo(0, 0); render(); aRefresh();
 }
@@ -880,16 +884,16 @@ function applyQueue(lanci, q){
   });
   return out;
 }
-function aSaveCache(){ ls.set(aKey("cache"), { prova: A.prova, lanci: A.lanci, cond: A.cond, coppia: A.coppia }); ls.set(aKey("q"), A.queue); }
+function aSaveCache(){ ls.set(aKey("cache"), { prova: A.prova, lanci: A.lanci, cond: A.cond, coppia: A.coppia, t: A.t }); ls.set(aKey("q"), A.queue); }
 async function aRefresh(){
   const me = A;
   try {
     const r = await call("mieiLanci", me.provaId, aAuth());
     if (A !== me) return;
     A.prova = r.prova; A.lanci = applyQueue(r.lanci, A.queue); A.netOk = true; A.coppia = r.coppia || null; A.senzaCoppia = !!r.senzaCoppia; A.t = Date.now(); aSaveCache();
-    aLoadCond();
-    if (A.prova.stato === "chiusa" && !A.ris){ try { A.ris = await call("risultati", me.provaId, aAuth()); } catch(e){} }
     render(); aFlush();
+    aLoadCond();
+    if (A.prova.stato === "chiusa" || A.ris) aLoadRis();
   } catch(e){
     if (A !== me) return;
     if (e.code === "accesso") return esci("Il tuo PIN è stato cambiato: rientra con il nuovo PIN.");
@@ -938,8 +942,8 @@ function aElimina(id){
 }
 async function aLoadRis(){
   const me = A;
-  try { const r = await call("risultati", me.provaId, aAuth()); if (A !== me) return; A.ris = r; A.risT = Date.now(); render(); }
-  catch(e){ if (A === me){ A.risErr = e.code === "offline" ? "Serve la connessione per vedere la classifica." : e.message; render(); } }
+  try { const r = await call("risultati", me.provaId, aAuth()); if (A !== me) return; A.ris = r; A.risT = Date.now(); A.risErr = ""; ls.set("ris." + me.provaId, { t: A.risT, data: r }); render(); }
+  catch(e){ if (A === me && !A.ris){ A.risErr = e.code === "offline" ? "Serve la connessione per vedere la classifica." : e.message; render(); } }
 }
 async function aPartecipa(){
   try { await call("iscriviti", sAuth(), A.provaId); A.join = false; A.msg = ""; aRefresh(); }
@@ -950,7 +954,8 @@ async function aPartecipa(){
 const mAuth = () => ({ adminId: S.accountId, pin: S.pin });
 function mOpen(){
   route = { who:"admin" };
-  M = { tab:"prove", prove:null, provaId:null, dati:null, atletaId:null, sub:"partecipanti", sel:"tutti", accounts:null, msg:"" };
+  const cp = ls.get("m.prove", null), ca = ls.get("m.acc", null);
+  M = { tab:"prove", prove: cp ? cp.data : null, tProve: cp ? cp.t : null, provaId:null, dati:null, atletaId:null, sub:"partecipanti", sel:"tutti", accounts: ca ? ca.data : null, tAcc: ca ? ca.t : null, msg:"" };
   render(); mLoadProve();
 }
 async function mCall(fn, ...args){
@@ -961,18 +966,21 @@ async function mCall(fn, ...args){
   }
 }
 const netMsg = e => e.code === "offline" ? "Serve la connessione: riprova quando torna la rete." : e.message;
-async function mLoadProve(){ try { M.prove = (await mCall("elencoProve")).prove; M.msg = ""; M.tProve = Date.now(); } catch(e){ M.prove = M.prove || []; M.msg = netMsg(e); } render(); }
+async function mLoadProve(){ try { M.prove = (await mCall("elencoProve")).prove; M.msg = ""; M.tProve = Date.now(); ls.set("m.prove", { t: M.tProve, data: M.prove }); } catch(e){ M.prove = M.prove || []; M.msg = netMsg(e); } render(); }
 async function mOpenProva(id){
-  M.provaId = id; M.atletaId = null; M.sub = "partecipanti"; M.sel = "tutti"; M.dati = null; M.cond = null; M.msg = ""; render();
+  const cd = ls.get("m.prova." + id, null);
+  M.provaId = id; M.atletaId = null; M.sub = "partecipanti"; M.sel = "tutti"; M.dati = cd ? cd.data : null; M.tProva = cd ? cd.t : null; M.cond = cd ? cd.cond || null : null; M.msg = ""; render();
   await mReloadProva();
 }
 async function mReloadProva(){
-  try { M.dati = await mCall("datiProva", M.provaId); M.tProva = Date.now(); } catch(e){ M.msg = netMsg(e); }
-  render();
   const id = M.provaId;
-  try { const c = await call("condizioni", id); if (M.provaId === id){ M.cond = c; render(); } } catch(e){}
+  const salva = () => { if (M.provaId === id && M.dati) ls.set("m.prova." + id, { t: M.tProva, data: M.dati, cond: M.cond }); };
+  const pCond = call("condizioni", id).then(c => { if (M && M.provaId === id){ M.cond = c; salva(); render(); } }).catch(() => {});
+  try { const d = await mCall("datiProva", id); if (M.provaId !== id) return; M.dati = d; M.tProva = Date.now(); salva(); } catch(e){ if (M.provaId === id) M.msg = netMsg(e); }
+  render();
+  await pCond;
 }
-async function mLoadAccounts(){ try { M.accounts = (await mCall("elencoAccount")).account; M.tAcc = Date.now(); } catch(e){ M.accounts = []; M.msg = netMsg(e); } render(); }
+async function mLoadAccounts(){ try { M.accounts = (await mCall("elencoAccount")).account; M.tAcc = Date.now(); ls.set("m.acc", { t: M.tAcc, data: M.accounts }); } catch(e){ M.accounts = Array.isArray(M.accounts) ? M.accounts : []; M.msg = netMsg(e); } render(); }
 function linkApp(){ return location.origin + location.pathname.replace(/index\.html$/, ""); }
 
 /* ---------- Componenti ---------- */
@@ -2043,7 +2051,7 @@ document.addEventListener("click", async e => {
     const v = el.dataset.val; statFiltro = null; statChi = null;
     if (route.who === "home"){ H.tab = v; }
     else if (route.who === "atleta"){ A.tab = v; if (v === "risultati"){ A.ris = null; A.risErr = ""; aLoadRis(); } }
-    else { M.tab = v; M.msg = ""; if (v === "prove"){ M.provaId = null; M.atletaId = null; M.dati = null; mLoadProve(); } if (v === "admin") M.accounts = null; }
+    else { M.tab = v; M.msg = ""; if (v === "prove"){ M.provaId = null; M.atletaId = null; M.dati = null; mLoadProve(); } if (v === "admin"){ if (Array.isArray(M.accounts)) mLoadAccounts(); else M.accounts = null; } }
     render(); window.scrollTo(0,0); return;
   }
   /* simulazione */
