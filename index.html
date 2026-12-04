@@ -545,6 +545,9 @@ select.mc{text-align-last:center}
 .msun.dx{text-align:right}
 .msun b{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:20px;font-weight:600;color:var(--ink)}
 .msun svg{width:24px;height:24px;color:#D9A93A;flex:none}
+:root[data-area="admin"]{--bg:#EEF0F2;--surface:#FFFFFF;--ink:#1E242B;--muted:#5E6873;--line:#D2D7DC;--track:#E1E5E9;--tide-soft:#DCEBEA}
+@media (prefers-color-scheme:dark){:root[data-area="admin"]:not([data-theme="light"]){--bg:#16191E;--surface:#22272E;--ink:#E8EAED;--muted:#9AA3AE;--line:#363D47;--track:#2C333C;--tide-soft:#1E3B3D}}
+:root[data-area="admin"][data-theme="dark"]{--bg:#16191E;--surface:#22272E;--ink:#E8EAED;--muted:#9AA3AE;--line:#363D47;--track:#2C333C;--tide-soft:#1E3B3D}
 .mcazioni{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .mcaz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;text-align:center;line-height:1.15;cursor:pointer}
 .mcaz svg{width:28px;height:28px}
@@ -639,7 +642,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function(){ na
 const DEMO = false;
 const LSP = "picchetto2.";
 
-const FIN_LEN = [50,80,100,130,150];
+const FIN_LEN = [50,80,100,130,150,200];
 const FIN_DIAM = ["0.10","0.115","0.128","0.148","0.165","0.18","0.20","0.225"];
 const FIN_TIPO = ["FC","NY"];
 const DIST = [0,1,2,3,4,5,6,7,8];
@@ -1685,6 +1688,9 @@ function viewAdmin(){
 /* ---------- Render ---------- */
 function render(){
   if (!route) return;
+  /* l'area amministratore ha i toni ardesia, l'area atleta il blu petrolio */
+  if (route.who === "admin") document.documentElement.setAttribute("data-area", "admin");
+  else document.documentElement.removeAttribute("data-area");
   const app = document.getElementById("app");
   app.innerHTML = demoBar() + (route.who === "login" ? viewLogin() : route.who === "nuovopin" ? viewNuovoPin() : route.who === "home" ? viewHome() : route.who === "atleta" ? viewAtleta() : viewAdmin());
   renderTabs();
