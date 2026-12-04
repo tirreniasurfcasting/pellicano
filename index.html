@@ -548,6 +548,21 @@ select.mc{text-align-last:center}
 :root[data-area="admin"]{--bg:#DFE3E8;--surface:#FFFFFF;--ink:#1E242B;--muted:#56606B;--line:#C6CDD5;--track:#D3D9DF;--tide-soft:#D3E6E4}
 @media (prefers-color-scheme:dark){:root[data-area="admin"]:not([data-theme="light"]){--bg:#16191E;--surface:#22272E;--ink:#E8EAED;--muted:#9AA3AE;--line:#363D47;--track:#2C333C;--tide-soft:#1E3B3D}}
 :root[data-area="admin"][data-theme="dark"]{--bg:#16191E;--surface:#22272E;--ink:#E8EAED;--muted:#9AA3AE;--line:#363D47;--track:#2C333C;--tide-soft:#1E3B3D}
+/* area amministratore: testata e barra in basso scure (in tema scuro restano come lo sfondo) */
+:root[data-area="admin"]{--band:#262C34;--band-ink:#FFFFFF;--band-mu:#AEB6C0;--band-hover:#343B45}
+@media (prefers-color-scheme:dark){:root[data-area="admin"]:not([data-theme="light"]){--band:var(--bg);--band-ink:var(--ink);--band-mu:var(--muted);--band-hover:var(--track)}}
+:root[data-area="admin"][data-theme="dark"]{--band:var(--bg);--band-ink:var(--ink);--band-mu:var(--muted);--band-hover:var(--track)}
+:root[data-area="admin"] body::before{background:var(--band)}
+:root[data-area="admin"] .brand{background:var(--band);color:var(--band-mu);margin:0 -16px 14px;padding:12px 16px}
+:root[data-area="admin"] #app > .brand:first-child{margin-top:-16px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+:root[data-area="admin"] .brand b,:root[data-area="admin"] .brandbtn,:root[data-area="admin"] .brand .gear{color:var(--band-ink)}
+:root[data-area="admin"] .brand .gear:hover{background:var(--band-hover)}
+:root[data-area="admin"] .brand .who .badge{background:#4FC1BC;color:#0E2229}
+:root[data-area="admin"] .tabs{background:var(--band);border-top-color:var(--band)}
+:root[data-area="admin"] .tabs button{color:var(--band-mu)}
+:root[data-area="admin"] .tabs button[aria-current="page"]{color:var(--band-ink)}
+@media (prefers-color-scheme:dark){:root[data-area="admin"]:not([data-theme="light"]) .tabs{background:var(--surface);border-top-color:var(--line)}}
+:root[data-area="admin"][data-theme="dark"] .tabs{background:var(--surface);border-top-color:var(--line)}
 .mcazioni{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .mcaz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;text-align:center;line-height:1.15;cursor:pointer}
 .mcaz svg{width:28px;height:28px}
