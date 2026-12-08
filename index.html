@@ -639,7 +639,18 @@ select.mc{text-align-last:center}
 .cartabox{margin:0 0 14px}.cartah{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:17px;margin:0 0 6px;color:var(--muted)}
 .cartabox .mcazioni{margin:0 0 6px}.mcazioni.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cartabox .linklike svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
-.crot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.cprev{position:relative;height:min(44vh,320px);background:#0B1D25;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 0 10px}
+.cazs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.cazs .btn{width:100%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font-size:15px;padding:0 8px;min-height:48px}
+.cauto{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin:0}.cauto svg{width:16px;height:16px;color:var(--tide);flex:none}
+.cprev img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.crb{position:absolute;bottom:10px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.93);color:#0E2A36;font-size:26px;line-height:1;border:none;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+.crb.l{left:10px}.crb.r{right:10px}
+.clkrow{display:flex;align-items:center;gap:10px;justify-content:space-between}.clkrow .linklike{font-size:13px;white-space:nowrap}
+.clk{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:4px 0;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;text-align:left}
+.clk .sw{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.clk .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.clk.on .sw{background:var(--tide)}.clk.on .sw::after{left:16px}
+.clk.inc{color:var(--warn-ink)}.clk.inc em{font-style:normal;background:var(--warn);border-radius:6px;padding:1px 6px}
 .cartabar .btn svg{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
 .carta-imp{cursor:pointer}
 .stopz{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--surface)}
@@ -663,12 +674,19 @@ select.mc{text-align-last:center}
 .cora>summary::-webkit-details-marker{display:none}
 .cora>summary b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px}.cora>summary span{color:var(--muted);font-size:14px}
 .cora>summary em{margin-left:auto;font-style:normal;font-size:14px;color:var(--muted)}.cora>summary em.dub{color:var(--warn-ink);font-weight:600}
-.cora[open]>summary{border-radius:12px 12px 0 0;border-bottom:none}
-.clan{background:var(--surface);border:1px solid var(--line);border-top:none;padding:8px 10px}
-.cora .clan:last-child{border-radius:0 0 12px 12px}
-.clan.dub{box-shadow:inset 4px 0 0 #D9A520}
-.clh{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.clh b{font-size:14px}
+.cora[open]>summary{margin-bottom:8px}
+.clan{background:var(--surface);border:1px solid #2E6B6B;border-radius:12px;overflow:hidden;margin:0 0 10px}
+.clan.dub{border-color:#D9A520}
+.clh{display:flex;flex-direction:column;gap:7px;background:#1F6B6E;padding:9px 10px}.clh b{font-size:15px;color:#fff}
 .clf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cpw{position:relative;display:block}
+.cpw::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#fff;font-size:13px;pointer-events:none}
+.cpill{-webkit-appearance:none;appearance:none;width:100%;min-height:40px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:0 26px 0 12px;cursor:pointer}
+.cpill option{color:#0E2A36;background:#fff}
+.cpill.inc{background:var(--warn);color:var(--warn-ink);border-color:#D9A520}
+.cpw:has(.cpill.inc)::after{color:var(--warn-ink)}
+.clb{padding:4px 10px 8px}
+.clb .cavv{margin-top:6px}
 .cpr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 36px;grid-template-areas:"sp sp sp x" "am di ti .";gap:5px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
 .cpr .csp{grid-area:sp}.cpr .iconbtn{grid-area:x}.cpr .c-am{grid-area:am}.cpr .c-di{grid-area:di}.cpr .c-ti{grid-area:ti}
 .csel{min-height:40px;font-size:14px;padding:0 4px}
@@ -710,8 +728,12 @@ select.mc{text-align-last:center}
 #stampa .q.off::after{content:"";position:absolute;left:0;right:0;top:7mm;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 3mm,rgba(0,0,0,.07) 3mm 3.6mm)}
 #stampa table.ct{width:100%;border-collapse:collapse;table-layout:fixed}
 #stampa .ct th,#stampa .ct td{border:.22mm solid #666;text-align:center;padding:0;overflow:hidden;white-space:nowrap}
-#stampa .ct th{font-size:5.8pt;font-weight:700;background:#EEF2F3;height:3.8mm}
-#stampa .ct th.g{font-size:6pt;letter-spacing:.02em;background:#D9E6EA}
+#stampa .ct th{font-size:6.8pt;font-weight:700;background:#EEF2F3;height:3.8mm;color:#000}
+#stampa .ct th.g{font-size:6.4pt;letter-spacing:.02em;background:#D9E6EA}
+#stampa .ct td.x{position:relative}
+#stampa .ct td .gh{color:#C4CBCF;font-size:5.6pt;font-weight:600;letter-spacing:-.02em}
+#stampa .ct td.x i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center}
+#stampa .ex .ct td .gh{font-size:8pt}
 #stampa .ct .sep{border-right:.7mm solid #111}
 #stampa .ct td{height:6mm;line-height:1}
 #stampa .ct td.x i{font-style:normal;color:#1638a8;font-weight:700;font-size:10pt}
@@ -1539,7 +1561,7 @@ function fotoRighe(d){
 }
 /* ---------------- Cartellino di carta: stampa, foto e importazione ---------------- */
 const cartaOk = p => !!p && ["provacampo","allenamento"].includes(tipoDi(p)) && durataDi(p) <= 240 && !p.stagione && !p.importata;
-const CARTA_COL = [["PREDE",["1","2","3"],3.6,"x"],["AMO",["A","C","B"],3.6,"x"],[null,["Specie"],32.5,"w"],["DISTANZA",["0","1","2","3","4","5","6","7","8"],3.6,"x"],
+const CARTA_COL = [["PREDE",["1","2","3"],3.6,"x"],["AMO",["A","C","B"],3.6,"x"],[null,["SPECIE"],32.5,"w"],["DISTANZA",["0","1","2","3","4","5","6","7","8"],3.6,"x"],
   ["BOBINA",["NY","PE"],4.5,"x"],["FINALE",["Ø"],14,"w"],["TIPO",["FC","NY"],4.5,"x"],["LUNGH.",["cm"],15,"w"]];
 const CARTA_NUM = "①②③④⑤⑥⑦⑧";
 let cartaEsito = null;
@@ -1556,7 +1578,7 @@ function cartaTabella(righe, fill, scala, numeri){
     const f = fill[r] || {}; let k = 0; body += "<tr>";
     CARTA_COL.forEach(([g, subs, w, tipo], gi) => subs.forEach((x, i) => {
       const cl = [tipo === "x" ? "x" : "hw"]; if (gi < CARTA_COL.length - 1 && i === subs.length - 1) cl.push("sep");
-      const v = f[k]; body += `<td class="${cl.join(" ")}">${tipo === "x" ? (v ? "<i>✕</i>" : "") : esc(v || "")}</td>`; k++;
+      const v = f[k]; body += `<td class="${cl.join(" ")}">${tipo === "x" ? `<span class="gh">${x}</span>` + (v ? "<i>✕</i>" : "") : esc(v || "")}</td>`; k++;
     }));
     body += "</tr>";
   }
@@ -1640,11 +1662,6 @@ function nomeAtteso(ctx){
 }
 function cartaControlli(r, ctx){
   const p = ctx.prova, out = [], parole = t => normName(t || "").split(/[^a-zàèéìòù]+/).filter(w => w.length > 2);
-  const m = String(r.data || "").match(/(\d{1,2})\D+(\d{1,2})/);
-  const dataOk = !!m && +m[1] === +p.data.slice(8, 10) && +m[2] === +p.data.slice(5, 7);
-  out.push({ ok: dataOk, testo: dataOk ? `Data ${fmtDate(p.data)}: combacia` : `Data letta sul foglio: “${r.data || "?"}”, l’attività è del ${fmtDate(p.data)}` });
-  if (p.luogo){ const lp = parole(p.luogo), lr = normName(r.luogo || ""); const ok = !lp.length || lp.some(w => lr.includes(w));
-    out.push({ ok, testo: ok ? `Luogo ${p.luogo}: combacia` : `Luogo letto: “${r.luogo || "?"}”, l’attività è a ${p.luogo}` }); }
   const att = nomeAtteso(ctx), w = parole(att), rn = normName(r.nome || "");
   if (w.length){ const ok = w.some(x => rn.includes(x)); out.push({ ok, testo: ok ? `${r.nome}: combacia` : `Nome letto: “${r.nome || "?"}”, il cartellino è di ${att}` }); }
   out.push({ ok: true, testo: r.picchetto ? `Picchetto scritto: ${r.picchetto}` : "Picchetto non scritto sul foglio" });
@@ -1661,16 +1678,37 @@ function fotoRuotata(img, rot, max, q){
 function caricaImg(file){
   return new Promise((ok, ko) => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => ok(img); img.onerror = () => ko(new Error("Immagine non leggibile")); img.src = url; });
 }
+/* verso del foglio dalle fasce scure delle intestazioni ORA: sono in alto in ogni quadrante */
+function orientaAuto(img){
+  try {
+    const k = 400 / Math.max(img.width, img.height), W = Math.max(1, Math.round(img.width * k)), H = Math.max(1, Math.round(img.height * k));
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = cv.getContext("2d"); c.drawImage(img, 0, 0, W, H);
+    const d = c.getImageData(0, 0, W, H).data, L = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) L[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const ord = Array.from(L).sort((a, b) => a - b), th = ord[ord.length >> 1] * 0.5;
+    const x0 = Math.floor(W * 0.03), x1 = Math.floor(W * 0.97), y0 = Math.floor(H * 0.03), y1 = Math.floor(H * 0.97), rows = [], cols = [];
+    for (let y = 0; y < H; y++){ let n = 0; for (let x = x0; x < x1; x++) if (L[y * W + x] < th) n++; rows.push(n / (x1 - x0)); }
+    for (let x = 0; x < W; x++){ let n = 0; for (let y = y0; y < y1; y++) if (L[y * W + x] < th) n++; cols.push(n / (y1 - y0)); }
+    const bande = (f, n) => { const out = [], mn = Math.max(2, n * 0.008), mx = n * 0.06; let y = 0;
+      while (y < n){ if (f[y] > 0.33){ let z = y; while (z < n && f[z] > 0.33) z++; if (z - y >= mn && z - y <= mx && y > n * 0.02 && z < n * 0.98) out.push((y + z) / 2 / n); y = z; } else y++; }
+      return out; };
+    const br = bande(rows, H), bc = bande(cols, W);
+    if (br.length >= 2 && bc.length < 2) return br[0] < 1 - br[br.length - 1] ? 0 : 180;
+    if (bc.length >= 2 && br.length < 2) return bc[0] < 1 - bc[bc.length - 1] ? 90 : 270;
+  } catch(e){}
+  return img.height > img.width ? 270 : 0;
+}
 async function cartaLeggi(file){
   const ctx = cartaCtx();
   try {
     const img = await caricaImg(file);
-    const rot = img.height > img.width ? 270 : 0;
+    const rot = orientaAuto(img);
     openSheet({ type:"carta", ctx, draft:{ stato:"anteprima", img, rot, prev: fotoRuotata(img, rot, 900, 0.8) } });
   } catch(e){ openSheet({ type:"carta", ctx, draft:{ stato:"errore", msg:"Non riesco ad aprire questa foto: riprova." } }); }
 }
 function cartaRuota(passo){
-  const d = sheet.draft; d.rot = (d.rot + passo + 360) % 360; d.prev = fotoRuotata(d.img, d.rot, 900, 0.8); renderSheet();
+  const d = sheet.draft; d.rot = (d.rot + passo + 360) % 360; d.manuale = true; d.prev = fotoRuotata(d.img, d.rot, 900, 0.8); renderSheet();
 }
 async function cartaInvia(){
   const ctx = sheet.ctx, img = sheet.draft.img, rot = sheet.draft.rot;
@@ -1689,6 +1727,18 @@ async function cartaInvia(){
   renderSheet();
 }
 const cartaDubbiLancio = l => l.dubbi.length + l.prede.reduce((t, q) => t + q.dubbi.length, 0);
+function cartaDividi(o, li, pi){
+  const L = o.lanci[li], nuovo = { colore: L.colore, coloreTipo: L.coloreTipo, finaleLen: L.finaleLen, segnate: null, dubbi: [], prede: L.prede.splice(pi) };
+  nuovo.prede[0].dubbi = nuovo.prede[0].dubbi.filter(x => x !== "lancio");
+  L.dubbi = L.dubbi.filter(x => x !== "prede"); o.lanci.splice(li + 1, 0, nuovo);
+}
+function cartaUnisci(o, li){
+  const prima = o.lanci[li - 1], L = o.lanci[li];
+  L.prede[0].dubbi = L.prede[0].dubbi.filter(x => x !== "lancio");
+  prima.prede.push(...L.prede); o.lanci.splice(li, 1);
+  prima.dubbi = prima.dubbi.filter(x => x !== "prede"); prima.segnate = null;
+  if (prima.prede.length > 3) prima.dubbi.push("prede");
+}
 const cartaDubbiOra = o => o.lanci.reduce((t, l) => t + cartaDubbiLancio(l), 0);
 const diamTxt = v => String(v).replace(".", ",");
 function cartaSel(name, attrs, opts, val, dub, vuoto, cl){
@@ -1706,20 +1756,20 @@ function cartaRevisione(d, p){
     const lanci = o.lanci.map((l, li) => {
       nl++;
       const at = `data-o="${oi}" data-l="${li}"`;
-      const testa = `<div class="clh"><b>Lancio ${nl}${l.prede.length > 1 ? " · " + NOMI[l.prede.length] : ""}</b>
-        <div class="clf">${cartaSel("cl-f", at + ' data-f="colore"', DIST.map(x => [x, "Dist. " + x]), l.colore, l.dubbi.includes("colore"), "Distanza")}
-        ${cartaSel("cl-f", at + ' data-f="coloreTipo"', COL_TIPO.map(x => [x, "Bobina " + x]), l.coloreTipo, l.dubbi.includes("coloreTipo"), "Bobina")}
-        ${cartaSel("cl-f", at + ' data-f="finaleLen"', FIN_LEN.map(x => [x, x + " cm"]), l.finaleLen, l.dubbi.includes("finaleLen"), "Lunghezza")}</div></div>`;
-      const avv = l.dubbi.includes("prede") ? `<div class="cavv">${l.segnate ? `Sul foglio: ${l.segnate} ${l.segnate === 1 ? "preda" : "prede"} in questo lancio, lette ${l.prede.length}.` : "Casella PREDE non segnata."} <button class="linklike" data-action="cl-ok" ${at}>Va bene così</button></div>` : "";
+      const pill = (f, opts, label) => `<label class="cpw">${cartaSel("cl-f", at + ` data-f="${f}"`, opts, l[f], l.dubbi.includes(f), label, "cpill")}</label>`;
+      const testa = `<div class="clh"><b>Lancio ${nl} · ${NOMI[Math.min(l.prede.length, 3)] || "singola"}</b>
+        <div class="clf">${pill("colore", DIST.map(x => [x, "Dist. " + x]), "Distanza")}${pill("coloreTipo", COL_TIPO.map(x => [x, "Bobina " + x]), "Bobina")}${pill("finaleLen", FIN_LEN.map(x => [x, x + " cm"]), "Lunghezza")}</div></div>`;
+      const avv = l.dubbi.includes("prede") ? `<div class="cavv">${l.segnate ? `Sul foglio la casella PREDE dice ${l.segnate}, qui ${l.prede.length === 1 ? "c’è 1 preda" : "ci sono " + l.prede.length + " prede"}: usa “Stesso lancio” per unire o separare.` : "Più di 3 prede in un lancio: separale."} <button class="linklike" data-action="cl-ok" ${at}>Va bene così</button></div>` : "";
+      const lega = (q, on, attr, pi) => `<div class="clkrow"><button class="clk ${on ? "on" : ""} ${q.dubbi.includes("lancio") ? "inc" : ""}" data-action="${on ? "cl-split" : "cl-merge"}" ${attr}><span class="sw"></span>Stesso lancio della preda sopra${q.dubbi.includes("lancio") ? " <em>da controllare</em>" : ""}</button>${q.dubbi.includes("lancio") ? `<button class="linklike" data-action="cl-lok" ${at} data-p="${pi}">Va bene così</button>` : ""}</div>`;
       const prede = l.prede.map((q, pi) => {
         const ap = at + ` data-p="${pi}"`;
-        return `<div class="cpr">${cartaSel("cp-f", ap + ' data-f="amo"', AMI, q.amo, q.dubbi.includes("amo"), "Amo", "c-am")}
+        return (pi > 0 ? lega(q, true, ap, pi) : li > 0 ? lega(q, false, at, 0) : "") + `<div class="cpr">${cartaSel("cp-f", ap + ' data-f="amo"', AMI, q.amo, q.dubbi.includes("amo"), "Amo", "c-am")}
           <select class="sel csel csp ${q.dubbi.includes("specie") ? "inc" : ""}" data-change="cp-f" ${ap} data-f="specieId" aria-label="Specie"><option value="">${q.letto ? "? " + esc(q.letto) : "Specie"}</option>${specieOpts(q.specieId)}</select>
           ${cartaSel("cp-f", ap + ' data-f="finaleDiam"', FIN_DIAM.map(x => [x, "Ø " + diamTxt(x)]), q.finaleDiam, q.dubbi.includes("finaleDiam"), "Ø finale", "c-di")}
           ${cartaSel("cp-f", ap + ' data-f="finaleTipo"', FIN_TIPO.map(x => [x, x]), q.finaleTipo, q.dubbi.includes("finaleTipo"), "Tipo", "c-ti")}
           <button class="iconbtn" data-action="cp-del" ${ap} aria-label="Togli questa preda">${ICON.x}</button></div>`;
       }).join("");
-      return `<div class="clan ${cartaDubbiLancio(l) ? "dub" : ""}">${testa}${avv}${prede}</div>`;
+      return `<div class="clan ${cartaDubbiLancio(l) ? "dub" : ""}">${testa}<div class="clb">${avv}${prede}</div></div>`;
     }).join("");
     return `<details class="cora" ${d.aperte[o.ora] ? "open" : ""}><summary data-action="cora-t" data-ora="${o.ora}"><b>Ora ${o.ora}</b><span>${hmT(da)}–${hmT(a)}</span><em class="${dub ? "dub" : ""}">${np} ${np === 1 ? "preda" : "prede"}${dub ? " · " + dub + " da controllare" : ""}</em></summary>${lanci}</details>`;
   }).join("");
@@ -1732,6 +1782,7 @@ function cartaLanciDaSalvare(d, p){
   d.ore.forEach(o => o.lanci.forEach(l => {
     n++;
     if (!l.prede.length) return;
+    if (l.prede.length > 3) err.push(`lancio ${n}: più di 3 prede, separale`);
     if (obblig(p, "colore") && (l.colore === null || l.colore === "" || l.colore === undefined)) err.push(`lancio ${n}: distanza`);
     if (obblig(p, "finaleLen") && !l.finaleLen) err.push(`lancio ${n}: lunghezza del finale`);
     const usati = new Set(), prede = [];
@@ -2347,10 +2398,10 @@ function renderSheet(){
       <p class="hint">Si apre la stampa del telefono: puoi stampare subito oppure salvare il PDF e inviarlo.</p>`;
   } else if (sheet.type === "carta"){
     if (d.stato === "anteprima") body = `<header><h2>La foto è dritta?</h2>${close}</header>
-      <p class="hint" style="margin-top:0">Gira la foto finché il cartellino è orizzontale e il titolo si legge in alto a sinistra.</p>
-      <img class="cfimg" src="data:image/jpeg;base64,${d.prev}" alt="Anteprima del cartellino">
-      <div class="crot"><button class="btn ghost" data-action="c-rot" data-p="-90">↺ Ruota a sinistra</button><button class="btn ghost" data-action="c-rot" data-p="90">Ruota a destra ↻</button></div>
-      <div class="sheetfoot"><label class="btn ghost">Rifai foto<input type="file" accept="${ACC_FOTO}" capture="environment" data-change="carta-foto" hidden></label><button class="btn accent" data-action="c-invia">Leggi il cartellino</button></div>`;
+      <div class="cazs"><label class="btn ghost">Rifai foto<input type="file" accept="${ACC_FOTO}" capture="environment" data-change="carta-foto" hidden></label><button class="btn accent" data-action="c-invia">Leggi il cartellino</button></div>
+      <div class="cprev"><img src="data:image/jpeg;base64,${d.prev}" alt="Anteprima del cartellino"></div>
+      <div class="cazs"><button class="btn ghost" data-action="c-rot" data-p="-90">↺ Ruota a sinistra</button><button class="btn ghost" data-action="c-rot" data-p="90">Ruota a destra ↻</button></div>
+      <p class="cauto">${ICON.check}${d.manuale ? "Ruotata a mano: il titolo deve leggersi in alto a sinistra." : "Girata in automatico: se il titolo non si legge in alto a sinistra, ruotala."}</p>`;
     else if (d.stato === "lettura") body = `<header><h2>Leggo il cartellino</h2></header><div class="flettura"><div class="spin"></div><p>Leggo tutto il foglio…<br><span class="hint">di solito 10–20 secondi${d.kb ? ` · foto alleggerita a ${d.kb} KB` : ""}</span></p></div>`;
     else if (d.stato === "errore") body = `<header><h2>Lettura non riuscita</h2>${close}</header><p>${esc(d.msg)}</p><p class="hint">Riprova con il foglio intero nella foto (i 4 quadratini neri devono vedersi), appoggiato e ben illuminato.</p>`;
     else body = `<header><h2>Controlla le prede lette</h2>${close}</header>
@@ -2577,6 +2628,12 @@ document.addEventListener("click", async e => {
   if (a === "c-invia") return cartaInvia();
   if (a === "carta-salva") return cartaSalva();
   if (a === "cora-t"){ e.preventDefault(); const o = el.dataset.ora; sheet.draft.aperte[o] = !sheet.draft.aperte[o]; return renderSheet(); }
+  if (a === "cl-split" || a === "cl-merge"){
+    const o = sheet.draft.ore[+el.dataset.o];
+    if (a === "cl-split") cartaDividi(o, +el.dataset.l, +el.dataset.p); else cartaUnisci(o, +el.dataset.l);
+    sheet.draft.avvisato = false; return renderSheet();
+  }
+  if (a === "cl-lok"){ const q = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l].prede[+el.dataset.p]; q.dubbi = q.dubbi.filter(x => x !== "lancio"); sheet.draft.avvisato = false; return renderSheet(); }
   if (a === "cl-ok"){ const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l]; l.dubbi = l.dubbi.filter(x => x !== "prede"); return renderSheet(); }
   if (a === "cp-del"){
     const o = sheet.draft.ore[+el.dataset.o], l = o.lanci[+el.dataset.l]; l.prede.splice(+el.dataset.p, 1);
@@ -2834,7 +2891,8 @@ document.addEventListener("change", e => {
   if (c === "cl-f" || c === "cp-f"){
     const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l], f = el.dataset.f, t = c === "cl-f" ? l : l.prede[+el.dataset.p];
     const v = el.value === "" ? null : (["colore","finaleLen","amo"].includes(f) ? Number(el.value) : el.value);
-    t[f] = v; t.dubbi = t.dubbi.filter(x => x !== f); sheet.draft.avvisato = false;
+    const chiave = f === "specieId" ? "specie" : f;
+    t[f] = v; t.dubbi = t.dubbi.filter(x => x !== chiave); sheet.draft.avvisato = false;
     el.classList.remove("inc"); return renderSheet();
   }
   if (c === "mc-foto"){ const f = el.files && el.files[0]; el.value = ""; if (f) leggiFoto(f); return; }
