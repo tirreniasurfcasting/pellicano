@@ -636,6 +636,10 @@ select.mc{text-align-last:center}
 .amese{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tide);padding:8px 12px 2px;background:var(--surface)}
 /* cartellino di carta: pulsanti, stampa e revisione */
 .cartabar{flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cartabox{margin:0 0 14px}.cartah{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:17px;margin:0 0 6px;color:var(--muted)}
+.cartabox .mcazioni{margin:0 0 6px}.mcazioni.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cartabox .linklike svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+.crot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .cartabar .btn svg{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
 .carta-imp{cursor:pointer}
 .stopz{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--surface)}
@@ -675,13 +679,15 @@ select.mc{text-align-last:center}
 #stampa{display:none}
 @media print{
   html.instampa body>*:not(#stampa){display:none!important}
-  html.instampa #stampa{display:block}
+  html.instampa #stampa{display:block;width:210mm;overflow:hidden}
+  html.instampa,html.instampa body{width:210mm!important;min-width:0!important;overflow:hidden!important}
   html.instampa,html.instampa body{background:#fff!important;margin:0}
-  @page{size:A4 landscape;margin:0}
+  @page{size:A4 portrait;margin:0}
 }
 #stampa{font-family:Barlow,"Helvetica Neue",Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #stampa *{box-sizing:border-box}
-#stampa .pg{position:relative;width:297mm;height:209mm;padding:7mm 13mm 6mm;page-break-after:always;break-after:page;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+#stampa .fg{position:relative;width:210mm;height:296.5mm;overflow:hidden;contain:strict;page-break-after:always;break-after:page;background:#fff}
+#stampa .pg{position:absolute;top:0;left:0;width:297mm;height:209mm;padding:7mm 13mm 6mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;transform-origin:0 0;transform:translate(209.5mm,0) rotate(90deg)}
 #stampa .fd{position:absolute;width:5mm;height:5mm;background:#111}
 #stampa .fd.tl{top:2.5mm;left:5.5mm}#stampa .fd.tr{top:2.5mm;right:5.5mm}#stampa .fd.bl{bottom:2.5mm;left:5.5mm}#stampa .fd.br{bottom:2.5mm;right:5.5mm}
 #stampa .hd{display:flex;align-items:center;gap:3mm;height:12mm;flex:none}
@@ -1605,7 +1611,7 @@ function cartaEsempio(){
 function stampaCartellini(p, nomi, retro, cond){
   let el = document.getElementById("stampa");
   if (!el){ el = document.createElement("div"); el.id = "stampa"; document.body.appendChild(el); }
-  el.innerHTML = nomi.map(n => cartaPagina(p, n, cond) + (retro ? cartaEsempio() : "")).join("");
+  el.innerHTML = nomi.map(n => `<div class="fg">${cartaPagina(p, n, cond)}</div>` + (retro ? `<div class="fg">${cartaEsempio()}</div>` : "")).join("");
   document.documentElement.classList.add("instampa");
   setTimeout(() => { try { window.print(); } catch(e){} }, 400);
 }
@@ -1618,13 +1624,15 @@ const cartaAuth = ctx => ctx.who === "admin" ? mAuth() : aAuth();
 function cartaBottoni(p, lanci, open, admin){
   if (!cartaOk(p)) return "";
   const foto = (lanci || []).some(l => String(l.id).indexOf("ft") === 0);
-  const imp = open && (!admin || M.atletaId);
+  const imp = open && (!admin || M.atletaId), stampa = open && !admin;
   const b = [];
-  if (open && !(admin && M.atletaId)) b.push(`<button class="btn ghost small" data-action="carta-stampa">${ICON.stampa}${admin ? "Stampa cartellini" : "Stampa cartellino"}</button>`);
-  if (imp) b.push(`<label class="btn ghost small carta-imp">${ICON.camera}Importa cartellino di carta<input type="file" accept="${ACC_FOTO}" data-change="carta-foto" hidden></label>`);
-  if (foto) b.push(`<button class="btn ghost small" data-action="carta-vedi">${ICON.galleria}Vedi la foto del cartellino</button>`);
+  if (imp) b.push(`<label class="mcaz prim">${ICON.camera}<span>Fotografa</span><input type="file" accept="${ACC_FOTO}" capture="environment" data-change="carta-foto" hidden></label>`,
+    `<label class="mcaz">${ICON.galleria}<span>Dalla galleria</span><input type="file" accept="${ACC_FOTO}" data-change="carta-foto" hidden></label>`);
+  if (stampa) b.push(`<button class="mcaz" data-action="carta-stampa">${ICON.stampa}<span>Stampa</span></button>`);
   const ok = cartaEsito && cartaEsito.provaId === p.id && (!admin || cartaEsito.atletaId === M.atletaId) ? msgBox(cartaEsito.testo) : "";
-  return b.length ? ok + `<div class="row cartabar">${b.join("")}</div>` : ok;
+  if (!b.length && !foto) return ok;
+  return ok + `<div class="cartabox"><div class="cartah">Cartellino di carta</div>${b.length ? `<div class="mcazioni${b.length === 2 ? " n2" : ""}">${b.join("")}</div>` : ""}
+    ${foto ? `<button class="linklike" data-action="carta-vedi">${ICON.galleria}Vedi la foto del cartellino importato</button>` : ""}</div>`;
 }
 function nomeAtteso(ctx){
   if (ctx.who === "admin"){ const a = (M.dati.atleti || []).find(x => x.id === ctx.atletaId); return a ? a.nome : ""; }
@@ -1642,14 +1650,34 @@ function cartaControlli(r, ctx){
   out.push({ ok: true, testo: r.picchetto ? `Picchetto scritto: ${r.picchetto}` : "Picchetto non scritto sul foglio" });
   return out;
 }
+/* foto → jpeg ruotato (rot in gradi, senso orario) con il lato lungo di al più max pixel */
+function fotoRuotata(img, rot, max, q){
+  const k = Math.min(1, max / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+  const giro = rot % 180 !== 0, cv = document.createElement("canvas");
+  cv.width = giro ? h : w; cv.height = giro ? w : h;
+  const c = cv.getContext("2d"); c.translate(cv.width / 2, cv.height / 2); c.rotate(rot * Math.PI / 180); c.drawImage(img, -w / 2, -h / 2, w, h);
+  return cv.toDataURL("image/jpeg", q).split(",")[1];
+}
+function caricaImg(file){
+  return new Promise((ok, ko) => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => ok(img); img.onerror = () => ko(new Error("Immagine non leggibile")); img.src = url; });
+}
 async function cartaLeggi(file){
   const ctx = cartaCtx();
-  openSheet({ type:"carta", ctx, draft:{ stato:"lettura" } });
   try {
-    const b64 = await riduciFoto(file);
-    if (!sheet || sheet.type !== "carta") return;
-    sheet.draft.kb = Math.round(b64.length * 3 / 4 / 1024); renderSheet();
-    const r = await call("leggiCartellinoCarta", ctx.provaId, cartaAuth(ctx), ctx.atletaId || null, b64);
+    const img = await caricaImg(file);
+    const rot = img.height > img.width ? 270 : 0;
+    openSheet({ type:"carta", ctx, draft:{ stato:"anteprima", img, rot, prev: fotoRuotata(img, rot, 900, 0.8) } });
+  } catch(e){ openSheet({ type:"carta", ctx, draft:{ stato:"errore", msg:"Non riesco ad aprire questa foto: riprova." } }); }
+}
+function cartaRuota(passo){
+  const d = sheet.draft; d.rot = (d.rot + passo + 360) % 360; d.prev = fotoRuotata(d.img, d.rot, 900, 0.8); renderSheet();
+}
+async function cartaInvia(){
+  const ctx = sheet.ctx, img = sheet.draft.img, rot = sheet.draft.rot;
+  const grande = fotoRuotata(img, rot, 2400, 0.85), b64 = fotoRuotata(img, rot, 1600, 0.8);
+  sheet.draft = { stato:"lettura", kb: Math.round(grande.length * 3 / 4 / 1024) }; renderSheet();
+  try {
+    const r = await call("leggiCartellinoCarta", ctx.provaId, cartaAuth(ctx), ctx.atletaId || null, grande);
     if (!sheet || sheet.type !== "carta") return;
     const ore = (r.ore || []).map(o => ({ ora: o.ora, lanci: (o.lanci || []).map(l => ({ colore: l.colore, coloreTipo: l.coloreTipo, finaleLen: l.finaleLen, segnate: l.segnate,
       dubbi: l.dubbi || [], prede: (l.prede || []).map(q => ({ amo: q.amo, specieId: SPECIE_BY_ID[q.specieId] ? q.specieId : "", letto: q.letto || "", finaleDiam: q.finaleDiam, finaleTipo: q.finaleTipo, dubbi: q.dubbi || [] })) })) }));
@@ -2318,13 +2346,18 @@ function renderSheet(){
       <div class="sheetfoot"><button class="btn accent" data-action="st-crea">${ICON.stampa}Crea il PDF</button></div>
       <p class="hint">Si apre la stampa del telefono: puoi stampare subito oppure salvare il PDF e inviarlo.</p>`;
   } else if (sheet.type === "carta"){
-    if (d.stato === "lettura") body = `<header><h2>Leggo il cartellino</h2></header><div class="flettura"><div class="spin"></div><p>Leggo tutto il foglio…<br><span class="hint">di solito 10–20 secondi${d.kb ? ` · foto alleggerita a ${d.kb} KB` : ""}</span></p></div>`;
+    if (d.stato === "anteprima") body = `<header><h2>La foto è dritta?</h2>${close}</header>
+      <p class="hint" style="margin-top:0">Gira la foto finché il cartellino è orizzontale e il titolo si legge in alto a sinistra.</p>
+      <img class="cfimg" src="data:image/jpeg;base64,${d.prev}" alt="Anteprima del cartellino">
+      <div class="crot"><button class="btn ghost" data-action="c-rot" data-p="-90">↺ Ruota a sinistra</button><button class="btn ghost" data-action="c-rot" data-p="90">Ruota a destra ↻</button></div>
+      <div class="sheetfoot"><label class="btn ghost">Rifai foto<input type="file" accept="${ACC_FOTO}" capture="environment" data-change="carta-foto" hidden></label><button class="btn accent" data-action="c-invia">Leggi il cartellino</button></div>`;
+    else if (d.stato === "lettura") body = `<header><h2>Leggo il cartellino</h2></header><div class="flettura"><div class="spin"></div><p>Leggo tutto il foglio…<br><span class="hint">di solito 10–20 secondi${d.kb ? ` · foto alleggerita a ${d.kb} KB` : ""}</span></p></div>`;
     else if (d.stato === "errore") body = `<header><h2>Lettura non riuscita</h2>${close}</header><p>${esc(d.msg)}</p><p class="hint">Riprova con il foglio intero nella foto (i 4 quadratini neri devono vedersi), appoggiato e ben illuminato.</p>`;
     else body = `<header><h2>Controlla le prede lette</h2>${close}</header>
       ${d.simulata ? `<p class="hint" style="margin-top:0"><b>Simulazione:</b> qui la foto non viene letta davvero, compare un cartellino d’esempio. Nella versione Google la legge Gemini.</p>` : ""}
       ${cartaRevisione(d, sheet.ctx.prova)}
       <div class="err" id="err" role="alert"></div>
-      <div class="sheetfoot"><label class="btn ghost">Rifai foto<input type="file" accept="${ACC_FOTO}" data-change="carta-foto" hidden></label><button class="btn accent" data-action="carta-salva">Salva le prede</button></div>`;
+      <div class="sheetfoot"><label class="btn ghost">Rifai foto<input type="file" accept="${ACC_FOTO}" capture="environment" data-change="carta-foto" hidden></label><button class="btn accent" data-action="carta-salva">Salva le prede</button></div>`;
   } else if (sheet.type === "cfoto"){
     body = `<header><h2>Foto del cartellino</h2>${close}</header>` + (d.stato === "lettura" ? `<div class="flettura"><div class="spin"></div><p>Carico la foto…</p></div>`
       : d.stato === "errore" ? `<p>${esc(d.msg)}</p>` : `<img class="cfimg" src="${d.src}" alt="Foto del cartellino di carta"><p class="hint">Allarga con due dita per leggere i dettagli.</p>`);
@@ -2540,6 +2573,8 @@ document.addEventListener("click", async e => {
     closeSheet(); return stampaCartellini(ctx.prova, nomi, d.retro, ctx.cond);
   }
   if (a === "carta-vedi") return cartaVedi();
+  if (a === "c-rot") return cartaRuota(Number(el.dataset.p));
+  if (a === "c-invia") return cartaInvia();
   if (a === "carta-salva") return cartaSalva();
   if (a === "cora-t"){ e.preventDefault(); const o = el.dataset.ora; sheet.draft.aperte[o] = !sheet.draft.aperte[o]; return renderSheet(); }
   if (a === "cl-ok"){ const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l]; l.dubbi = l.dubbi.filter(x => x !== "prede"); return renderSheet(); }
