@@ -634,6 +634,96 @@ select.mc{text-align-last:center}
 .agrp[open] > summary{border-bottom:1px solid var(--line);background:var(--bg)}
 .agrp .arow2{background:var(--surface)}
 .amese{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tide);padding:8px 12px 2px;background:var(--surface)}
+/* cartellino di carta: pulsanti, stampa e revisione */
+.cartabar{flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cartabar .btn svg{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
+.carta-imp{cursor:pointer}
+.stopz{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--surface)}
+.stopz.on{border:2px solid var(--tide)}
+.stopz input{width:20px;height:20px;accent-color:var(--tide);flex:none}
+.stt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.stt small{color:var(--muted);font-size:13px}
+.stn{display:flex;align-items:center;gap:6px}.stn b{min-width:20px;text-align:center;font-size:17px}
+.stn .iconbtn{border:1.5px solid var(--line);border-radius:8px;width:36px;height:36px;font-size:20px}
+.stchk{display:flex;gap:10px;align-items:center;margin:4px 2px 12px;font-size:15px}.stchk input{width:20px;height:20px;accent-color:var(--tide)}
+.sheetfoot .btn svg{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
+.cnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.cnum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}
+.cnum b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;line-height:1.1}.cnum span{font-size:13px;color:var(--muted)}
+.cnum .dub{background:var(--warn);color:var(--warn-ink);border-color:transparent}.cnum .dub span{color:var(--warn-ink)}
+.cctrs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:0 0 12px}
+.cctr{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px}.cctr+.cctr{border-top:1px solid var(--track)}
+.cctr svg{width:18px;height:18px;color:var(--tide);flex:none}
+.cctr.no{color:var(--warn-ink)}.cctr.no>:first-child{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--warn);justify-content:center;align-items:center;font-weight:700;flex:none}
+.cora{margin:0 0 10px}
+.cora>summary{list-style:none;display:flex;gap:8px;align-items:baseline;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.cora>summary::-webkit-details-marker{display:none}
+.cora>summary b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px}.cora>summary span{color:var(--muted);font-size:14px}
+.cora>summary em{margin-left:auto;font-style:normal;font-size:14px;color:var(--muted)}.cora>summary em.dub{color:var(--warn-ink);font-weight:600}
+.cora[open]>summary{border-radius:12px 12px 0 0;border-bottom:none}
+.clan{background:var(--surface);border:1px solid var(--line);border-top:none;padding:8px 10px}
+.cora .clan:last-child{border-radius:0 0 12px 12px}
+.clan.dub{box-shadow:inset 4px 0 0 #D9A520}
+.clh{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.clh b{font-size:14px}
+.clf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cpr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 36px;grid-template-areas:"sp sp sp x" "am di ti .";gap:5px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.cpr .csp{grid-area:sp}.cpr .iconbtn{grid-area:x}.cpr .c-am{grid-area:am}.cpr .c-di{grid-area:di}.cpr .c-ti{grid-area:ti}
+.csel{min-height:40px;font-size:14px;padding:0 4px}
+.csel.inc{background:var(--warn);color:var(--warn-ink);border-color:#D9A520}
+.cavv{background:var(--warn);color:var(--warn-ink);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 0 6px}
+.cavv .linklike{font-size:13px;margin-left:4px}
+.cfimg{width:100%;border-radius:8px;border:1px solid var(--line);display:block;touch-action:pinch-zoom}
+#stampa{display:none}
+@media print{
+  html.instampa body>*:not(#stampa){display:none!important}
+  html.instampa #stampa{display:block}
+  html.instampa,html.instampa body{background:#fff!important;margin:0}
+  @page{size:A4 landscape;margin:0}
+}
+#stampa{font-family:Barlow,"Helvetica Neue",Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#stampa *{box-sizing:border-box}
+#stampa .pg{position:relative;width:297mm;height:209mm;padding:7mm 13mm 6mm;page-break-after:always;break-after:page;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+#stampa .fd{position:absolute;width:5mm;height:5mm;background:#111}
+#stampa .fd.tl{top:2.5mm;left:5.5mm}#stampa .fd.tr{top:2.5mm;right:5.5mm}#stampa .fd.bl{bottom:2.5mm;left:5.5mm}#stampa .fd.br{bottom:2.5mm;right:5.5mm}
+#stampa .hd{display:flex;align-items:center;gap:3mm;height:12mm;flex:none}
+#stampa .logo{width:11mm;height:11mm;border-radius:50%}
+#stampa .tit{flex:1;min-width:0}
+#stampa .club{font-size:6.5pt;letter-spacing:.12em;color:#1F5E7A;font-weight:700}
+#stampa .act{font-size:12pt;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stampa .act.big{font-size:18pt}
+#stampa .mode{font-weight:700;color:#fff;background:#1F5E7A;padding:.2mm 1.6mm;border-radius:1mm;font-size:7pt;letter-spacing:.06em;vertical-align:middle}
+#stampa .sub{font-size:7.5pt;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stampa .who{display:flex;gap:4mm;align-items:flex-end;flex:1.25;margin-right:6mm}
+#stampa .f{display:flex;align-items:flex-end;gap:2mm}#stampa .f.w1{flex:1}
+#stampa .lab{font-size:6.5pt;font-weight:700;letter-spacing:.1em;color:#555;white-space:nowrap}
+#stampa .ln{flex:1;border-bottom:.35mm solid #111;height:6mm;font-size:12pt;padding-left:1mm}#stampa .ln.s{flex:none;width:20mm}
+#stampa .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3mm 4mm;margin-top:1.5mm;min-height:0}
+#stampa .q{display:flex;flex-direction:column;min-height:0;position:relative}
+#stampa .qh{display:flex;align-items:baseline;gap:2.5mm;background:#0E2A36;color:#fff;padding:.8mm 2mm;border-radius:1mm 1mm 0 0;flex:none}
+#stampa .qh b{font-size:10.5pt}#stampa .qh span{font-size:9pt;font-weight:600}
+#stampa .q.off .qh{background:#9AA7AB}
+#stampa .q.off::after{content:"";position:absolute;left:0;right:0;top:7mm;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 3mm,rgba(0,0,0,.07) 3mm 3.6mm)}
+#stampa table.ct{width:100%;border-collapse:collapse;table-layout:fixed}
+#stampa .ct th,#stampa .ct td{border:.22mm solid #666;text-align:center;padding:0;overflow:hidden;white-space:nowrap}
+#stampa .ct th{font-size:5.8pt;font-weight:700;background:#EEF2F3;height:3.8mm}
+#stampa .ct th.g{font-size:6pt;letter-spacing:.02em;background:#D9E6EA}
+#stampa .ct .sep{border-right:.7mm solid #111}
+#stampa .ct td{height:6mm;line-height:1}
+#stampa .ct td.x i{font-style:normal;color:#1638a8;font-weight:700;font-size:10pt}
+#stampa .hw,#stampa .ct td.hw{font-style:italic;font-weight:500;color:#1638a8;text-align:left;padding-left:1.2mm;font-size:9.5pt}
+#stampa .leg{font-size:7pt;color:#333;margin-top:1.5mm;line-height:1.25;padding:0 5mm}
+#stampa .ex{padding:10mm 17mm}
+#stampa .ex .hd{height:17mm}#stampa .ex .logo{width:16mm;height:16mm}
+#stampa .exw{display:flex;gap:3mm;margin-top:5mm}#stampa .exw .q{flex:1}
+#stampa .ex .ct th{font-size:7.2pt;height:7mm}#stampa .ex .ct th.g{font-size:7.2pt}#stampa .ex .ct td{height:10.5mm;font-size:13pt}
+#stampa .ex .ct td.x i,#stampa .ex .hw{font-size:13pt}
+#stampa .brk{width:26mm;display:flex;flex-direction:column;margin-top:19.5mm;gap:1.2mm}
+#stampa .brk div{border:.5mm solid #C8452B;border-right:none;border-radius:2mm 0 0 2mm;display:flex;flex-direction:column;justify-content:center;padding-left:2mm;color:#C8452B}
+#stampa .brk span{font-weight:700;font-size:10pt}#stampa .brk em{font-style:normal;font-size:9pt}
+#stampa .scs{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm 4mm;margin-top:5mm}
+#stampa .sc{display:flex;gap:2mm;align-items:flex-start}#stampa .sc>b{font-size:16pt;line-height:1;color:#1F5E7A}
+#stampa .sc span{font-size:8.5pt;font-weight:700;letter-spacing:.05em}#stampa .sc p{margin:.5mm 0 0;font-size:8.5pt;line-height:1.3;color:#222}
+#stampa .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:4mm;font-size:9pt;line-height:1.3}
+#stampa .tips div{background:#E6F0F3;border-radius:1.5mm;padding:2mm 3mm}
 </style>
 </head>
 <body>
@@ -727,6 +817,7 @@ const ICON = {
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  stampa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
   x:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -1440,6 +1531,221 @@ function fotoRighe(d){
     <span class="fpt" id="fpt${i}">${x.s && x.cm ? puntiPreda(x.s, Number(x.cm)) + mcBonus(null) : "–"}</span>
     <button class="iconbtn" data-action="f-del" data-i="${i}" aria-label="Togli riga">${ICON.x}</button></div>`).join("");
 }
+/* ---------------- Cartellino di carta: stampa, foto e importazione ---------------- */
+const cartaOk = p => !!p && ["provacampo","allenamento"].includes(tipoDi(p)) && durataDi(p) <= 240 && !p.stagione && !p.importata;
+const CARTA_COL = [["PREDE",["1","2","3"],3.6,"x"],["AMO",["A","C","B"],3.6,"x"],[null,["Specie"],32.5,"w"],["DISTANZA",["0","1","2","3","4","5","6","7","8"],3.6,"x"],
+  ["BOBINA",["NY","PE"],4.5,"x"],["FINALE",["Ø"],14,"w"],["TIPO",["FC","NY"],4.5,"x"],["LUNGH.",["cm"],15,"w"]];
+const CARTA_NUM = "①②③④⑤⑥⑦⑧";
+let cartaEsito = null;
+const hmT = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+function cartaTabella(righe, fill, scala, numeri){
+  let cg = "", h1 = "", h2 = "", body = "";
+  CARTA_COL.forEach(([g, subs, w], gi) => {
+    const sep = gi < CARTA_COL.length - 1 ? "sep" : "", n = numeri ? CARTA_NUM[gi] + " " : "";
+    subs.forEach(() => { cg += `<col style="width:${(w * scala).toFixed(2)}mm">`; });
+    if (!g) h1 += `<th rowspan="2" class="${sep}">${n}${subs[0]}</th>`;
+    else { h1 += `<th colspan="${subs.length}" class="g ${sep}">${n}${g}</th>`; subs.forEach((x, i) => { h2 += `<th class="${i === subs.length - 1 ? sep : ""}">${x}</th>`; }); }
+  });
+  for (let r = 0; r < righe; r++){
+    const f = fill[r] || {}; let k = 0; body += "<tr>";
+    CARTA_COL.forEach(([g, subs, w, tipo], gi) => subs.forEach((x, i) => {
+      const cl = [tipo === "x" ? "x" : "hw"]; if (gi < CARTA_COL.length - 1 && i === subs.length - 1) cl.push("sep");
+      const v = f[k]; body += `<td class="${cl.join(" ")}">${tipo === "x" ? (v ? "<i>✕</i>" : "") : esc(v || "")}</td>`; k++;
+    }));
+    body += "</tr>";
+  }
+  return `<table class="ct"><colgroup>${cg}</colgroup><thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function cartaRiga(prede, amo, sp, d, bob, di, tipo, cm){
+  const o = { 6: sp, 18: di, 21: cm };
+  if (prede) o[prede - 1] = 1;
+  if (amo) o[3 + "ACB".indexOf(amo)] = 1;
+  if (d !== null && d !== undefined) o[7 + d] = 1;
+  if (bob) o[bob === "NY" ? 16 : 17] = 1;
+  if (tipo) o[tipo === "FC" ? 19 : 20] = 1;
+  return o;
+}
+function cartaPagina(p, nome, cond){
+  const start = inizioMs(p), fine = start + durataDi(p) * 60000;
+  const info = [];
+  if (cond && cond.disponibili){
+    const vic = (cond.maree || []).filter(m => m.t >= start - 3 * 3600000 && m.t <= fine + 3 * 3600000);
+    const b = vic.find(m => m.tipo === "bassa"), a = vic.find(m => m.tipo === "alta");
+    if (b) info.push(`Bassa <b>${hmT(b.t)}</b>`);
+    if (a) info.push(`Alta <b>${hmT(a.t)}</b>`);
+    if (cond.tramonto) info.push(`Tramonto <b>${esc(cond.tramonto)}</b>`);
+  }
+  const ln = luna(start).nome; info.push(/^luna/i.test(ln) ? `<b>${esc(ln)}</b>` : `Luna <b>${esc(ln.toLowerCase())}</b>`);
+  const quad = [1, 2, 3, 4].map(h => {
+    const da = start + (h - 1) * 3600000, a = Math.min(start + h * 3600000, fine), usata = da < fine;
+    return `<div class="q ${usata ? "" : "off"}"><div class="qh"><b>ORA ${h}</b><span>${usata ? hmT(da) + " – " + hmT(a) : "non prevista"}</span></div>${cartaTabella(12, {}, 1, false)}</div>`;
+  }).join("");
+  return `<section class="pg"><b class="fd tl"></b><b class="fd tr"></b><b class="fd bl"></b><b class="fd br"></b>
+  <div class="hd"><img class="logo" src="${LOGO}" alt=""><div class="tit"><div class="club">IL PELLICANO · Tirrenia Surf Casting</div>
+  <div class="act">${esc(titolo(p))} <span class="mode">${esc(nomeModo(p).toUpperCase())}</span></div>
+  <div class="sub">${esc(fmtDate(p.data))} · ${esc(p.inizio)} – ${esc(fineDi(p))}${p.luogo ? " · " + esc(p.luogo) : ""} · ${info.join(" · ")}</div></div>
+  <div class="who"><div class="f w1"><span class="lab">NOME E COGNOME</span><span class="ln hw">${esc(nome || "")}</span></div><div class="f"><span class="lab">PICCHETTO</span><span class="ln s"></span></div></div></div>
+  <div class="grid">${quad}</div>
+  <div class="leg"><b>Come si compila</b> (esempio sul retro): una riga = una preda · sulla <b>prima riga del lancio</b>: ✕ su PREDE (1, 2 o 3), distanza, bobina e lunghezza · le altre prede dello stesso lancio nelle righe subito sotto · su ogni riga: ✕ sull’AMO, specie in stampatello, Ø del finale (16,5 = 0,165), ✕ sul tipo</div></section>`;
+}
+function cartaEsempio(){
+  const f = { 0: cartaRiga(3,"A","MORMORA",4,"PE","16,5","FC","130"), 1: cartaRiga(null,"C","SARAGO",null,null,"20","NY"), 2: cartaRiga(null,"B","MORMORA",null,null,"16,5","FC"),
+    3: cartaRiga(2,"B","ORATA",2,"NY","18","NY","100"), 4: cartaRiga(null,"A","MORMORA",null,null,"16,5","FC"), 5: cartaRiga(1,"C","SARAGO",5,"PE","20","NY","150") };
+  const sp = [["PREDE","Solo sulla <b>prima riga del lancio</b>: quanti pesci in quel lancio (1, 2 o 3)."],["AMO","Su <b>ogni riga</b>: dove era il pesce. A alto · C centro · B basso."],
+    ["SPECIE","Su ogni riga, in stampatello."],["DISTANZA","Prima riga del lancio: il colore del filo in acqua, da 0 a 8."],["BOBINA","Prima riga del lancio: NY nylon o PE trecciato."],
+    ["FINALE Ø","Su ogni riga, il diametro in cifre: 16,5 = 0,165."],["TIPO","Su ogni riga: FC fluorocarbon o NY nylon."],["LUNGHEZZA","Prima riga del lancio, in cm: 50 · 80 · 100 · 130 · 150 · 200."]];
+  return `<section class="pg ex"><b class="fd tl"></b><b class="fd tr"></b><b class="fd bl"></b><b class="fd br"></b>
+  <div class="hd"><img class="logo" src="${LOGO}" alt=""><div class="tit"><div class="club">IL PELLICANO · Tirrenia Surf Casting</div><div class="act big">Come si compila il cartellino</div>
+  <div class="sub">Esempio della prima ora: in tutto 6 prede prese in 3 lanci.</div></div></div>
+  <div class="exw"><div class="brk"><div style="height:32mm"><span>Lancio 1</span><em>tripletta</em></div><div style="height:21mm"><span>Lancio 2</span><em>doppietta</em></div><div style="height:10mm"><span>Lancio 3</span><em>singola</em></div></div>
+  <div class="q"><div class="qh"><b>ORA 1</b><span>17:00 – 18:00</span></div>${cartaTabella(6, f, 1.62, true)}</div></div>
+  <div class="scs">${sp.map(([t, d], i) => `<div class="sc"><b>${CARTA_NUM[i]}</b><div><span>${t}</span><p>${d}</p></div></div>`).join("")}</div>
+  <div class="tips"><div><b>Lanci senza prede</b> non si scrivono.</div><div><b>Se sbagli</b> annerisci tutta la casella e riscrivi nella riga sotto.</div><div><b>A fine pescata</b> fotografa il foglio intero con l’app: le prede si caricano da sole, poi le controlli.</div></div></section>`;
+}
+function stampaCartellini(p, nomi, retro, cond){
+  let el = document.getElementById("stampa");
+  if (!el){ el = document.createElement("div"); el.id = "stampa"; document.body.appendChild(el); }
+  el.innerHTML = nomi.map(n => cartaPagina(p, n, cond) + (retro ? cartaEsempio() : "")).join("");
+  document.documentElement.classList.add("instampa");
+  setTimeout(() => { try { window.print(); } catch(e){} }, 400);
+}
+window.addEventListener("afterprint", () => document.documentElement.classList.remove("instampa"));
+function cartaCtx(){
+  if (route.who === "admin" && M && M.dati) return { who:"admin", provaId: M.provaId, atletaId: M.atletaId, prova: M.dati.prova, cond: M.cond };
+  return { who:"atleta", provaId: A.provaId, atletaId: null, prova: A.prova, cond: A.cond };
+}
+const cartaAuth = ctx => ctx.who === "admin" ? mAuth() : aAuth();
+function cartaBottoni(p, lanci, open, admin){
+  if (!cartaOk(p)) return "";
+  const foto = (lanci || []).some(l => String(l.id).indexOf("ft") === 0);
+  const imp = open && (!admin || M.atletaId);
+  const b = [];
+  if (open && !(admin && M.atletaId)) b.push(`<button class="btn ghost small" data-action="carta-stampa">${ICON.stampa}${admin ? "Stampa cartellini" : "Stampa cartellino"}</button>`);
+  if (imp) b.push(`<label class="btn ghost small carta-imp">${ICON.camera}Importa cartellino di carta<input type="file" accept="${ACC_FOTO}" data-change="carta-foto" hidden></label>`);
+  if (foto) b.push(`<button class="btn ghost small" data-action="carta-vedi">${ICON.galleria}Vedi la foto del cartellino</button>`);
+  const ok = cartaEsito && cartaEsito.provaId === p.id && (!admin || cartaEsito.atletaId === M.atletaId) ? msgBox(cartaEsito.testo) : "";
+  return b.length ? ok + `<div class="row cartabar">${b.join("")}</div>` : ok;
+}
+function nomeAtteso(ctx){
+  if (ctx.who === "admin"){ const a = (M.dati.atleti || []).find(x => x.id === ctx.atletaId); return a ? a.nome : ""; }
+  return A.coppia ? A.coppia.membri.map(m => m.nome).join(" ") : (S && S.nome) || "";
+}
+function cartaControlli(r, ctx){
+  const p = ctx.prova, out = [], parole = t => normName(t || "").split(/[^a-zàèéìòù]+/).filter(w => w.length > 2);
+  const m = String(r.data || "").match(/(\d{1,2})\D+(\d{1,2})/);
+  const dataOk = !!m && +m[1] === +p.data.slice(8, 10) && +m[2] === +p.data.slice(5, 7);
+  out.push({ ok: dataOk, testo: dataOk ? `Data ${fmtDate(p.data)}: combacia` : `Data letta sul foglio: “${r.data || "?"}”, l’attività è del ${fmtDate(p.data)}` });
+  if (p.luogo){ const lp = parole(p.luogo), lr = normName(r.luogo || ""); const ok = !lp.length || lp.some(w => lr.includes(w));
+    out.push({ ok, testo: ok ? `Luogo ${p.luogo}: combacia` : `Luogo letto: “${r.luogo || "?"}”, l’attività è a ${p.luogo}` }); }
+  const att = nomeAtteso(ctx), w = parole(att), rn = normName(r.nome || "");
+  if (w.length){ const ok = w.some(x => rn.includes(x)); out.push({ ok, testo: ok ? `${r.nome}: combacia` : `Nome letto: “${r.nome || "?"}”, il cartellino è di ${att}` }); }
+  out.push({ ok: true, testo: r.picchetto ? `Picchetto scritto: ${r.picchetto}` : "Picchetto non scritto sul foglio" });
+  return out;
+}
+async function cartaLeggi(file){
+  const ctx = cartaCtx();
+  openSheet({ type:"carta", ctx, draft:{ stato:"lettura" } });
+  try {
+    const b64 = await riduciFoto(file);
+    if (!sheet || sheet.type !== "carta") return;
+    sheet.draft.kb = Math.round(b64.length * 3 / 4 / 1024); renderSheet();
+    const r = await call("leggiCartellinoCarta", ctx.provaId, cartaAuth(ctx), ctx.atletaId || null, b64);
+    if (!sheet || sheet.type !== "carta") return;
+    const ore = (r.ore || []).map(o => ({ ora: o.ora, lanci: (o.lanci || []).map(l => ({ colore: l.colore, coloreTipo: l.coloreTipo, finaleLen: l.finaleLen, segnate: l.segnate,
+      dubbi: l.dubbi || [], prede: (l.prede || []).map(q => ({ amo: q.amo, specieId: SPECIE_BY_ID[q.specieId] ? q.specieId : "", letto: q.letto || "", finaleDiam: q.finaleDiam, finaleTipo: q.finaleTipo, dubbi: q.dubbi || [] })) })) }));
+    sheet.draft = { stato: "revisione", b64, kb: Math.round(b64.length * 3 / 4 / 1024), controlli: cartaControlli(r, ctx), ore, aperte: {}, avvisato: false, simulata: !!r.simulata };
+    const prima = ore.find(o => cartaDubbiOra(o)) || ore[0]; if (prima) sheet.draft.aperte[prima.ora] = true;
+  } catch(e){
+    if (sheet && sheet.type === "carta") sheet.draft = { stato:"errore", msg: e.code === "offline" ? "Serve la connessione per leggere la foto." : (e.message || "Lettura non riuscita.") };
+  }
+  renderSheet();
+}
+const cartaDubbiLancio = l => l.dubbi.length + l.prede.reduce((t, q) => t + q.dubbi.length, 0);
+const cartaDubbiOra = o => o.lanci.reduce((t, l) => t + cartaDubbiLancio(l), 0);
+const diamTxt = v => String(v).replace(".", ",");
+function cartaSel(name, attrs, opts, val, dub, vuoto, cl){
+  return `<select class="sel csel ${cl || ""} ${dub ? "inc" : ""}" data-change="${name}" ${attrs} aria-label="${vuoto}">${`<option value="">${vuoto}</option>`}${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+}
+function cartaRevisione(d, p){
+  const nP = d.ore.reduce((t, o) => t + o.lanci.reduce((s, l) => s + l.prede.length, 0), 0), nL = d.ore.reduce((t, o) => t + o.lanci.length, 0);
+  const nD = d.ore.reduce((t, o) => t + cartaDubbiOra(o), 0), start = inizioMs(p), fine = start + durataDi(p) * 60000;
+  const ctr = d.controlli.map(c => `<div class="cctr ${c.ok ? "" : "no"}">${c.ok ? ICON.check : "!"}<span>${esc(c.testo)}</span></div>`).join("");
+  const AMI = [[3,"Alto"],[2,"Centro"],[1,"Basso"]], NOMI = ["","singola","doppietta","tripletta"];
+  let nl = 0;
+  const ore = d.ore.map((o, oi) => {
+    const np = o.lanci.reduce((s, l) => s + l.prede.length, 0), dub = cartaDubbiOra(o);
+    const da = start + (o.ora - 1) * 3600000, a = Math.min(start + o.ora * 3600000, fine);
+    const lanci = o.lanci.map((l, li) => {
+      nl++;
+      const at = `data-o="${oi}" data-l="${li}"`;
+      const testa = `<div class="clh"><b>Lancio ${nl}${l.prede.length > 1 ? " · " + NOMI[l.prede.length] : ""}</b>
+        <div class="clf">${cartaSel("cl-f", at + ' data-f="colore"', DIST.map(x => [x, "Dist. " + x]), l.colore, l.dubbi.includes("colore"), "Distanza")}
+        ${cartaSel("cl-f", at + ' data-f="coloreTipo"', COL_TIPO.map(x => [x, "Bobina " + x]), l.coloreTipo, l.dubbi.includes("coloreTipo"), "Bobina")}
+        ${cartaSel("cl-f", at + ' data-f="finaleLen"', FIN_LEN.map(x => [x, x + " cm"]), l.finaleLen, l.dubbi.includes("finaleLen"), "Lunghezza")}</div></div>`;
+      const avv = l.dubbi.includes("prede") ? `<div class="cavv">${l.segnate ? `Sul foglio: ${l.segnate} ${l.segnate === 1 ? "preda" : "prede"} in questo lancio, lette ${l.prede.length}.` : "Casella PREDE non segnata."} <button class="linklike" data-action="cl-ok" ${at}>Va bene così</button></div>` : "";
+      const prede = l.prede.map((q, pi) => {
+        const ap = at + ` data-p="${pi}"`;
+        return `<div class="cpr">${cartaSel("cp-f", ap + ' data-f="amo"', AMI, q.amo, q.dubbi.includes("amo"), "Amo", "c-am")}
+          <select class="sel csel csp ${q.dubbi.includes("specie") ? "inc" : ""}" data-change="cp-f" ${ap} data-f="specieId" aria-label="Specie"><option value="">${q.letto ? "? " + esc(q.letto) : "Specie"}</option>${specieOpts(q.specieId)}</select>
+          ${cartaSel("cp-f", ap + ' data-f="finaleDiam"', FIN_DIAM.map(x => [x, "Ø " + diamTxt(x)]), q.finaleDiam, q.dubbi.includes("finaleDiam"), "Ø finale", "c-di")}
+          ${cartaSel("cp-f", ap + ' data-f="finaleTipo"', FIN_TIPO.map(x => [x, x]), q.finaleTipo, q.dubbi.includes("finaleTipo"), "Tipo", "c-ti")}
+          <button class="iconbtn" data-action="cp-del" ${ap} aria-label="Togli questa preda">${ICON.x}</button></div>`;
+      }).join("");
+      return `<div class="clan ${cartaDubbiLancio(l) ? "dub" : ""}">${testa}${avv}${prede}</div>`;
+    }).join("");
+    return `<details class="cora" ${d.aperte[o.ora] ? "open" : ""}><summary data-action="cora-t" data-ora="${o.ora}"><b>Ora ${o.ora}</b><span>${hmT(da)}–${hmT(a)}</span><em class="${dub ? "dub" : ""}">${np} ${np === 1 ? "preda" : "prede"}${dub ? " · " + dub + " da controllare" : ""}</em></summary>${lanci}</details>`;
+  }).join("");
+  return `<div class="cnum"><div><b>${nP}</b><span>prede</span></div><div><b>${nL}</b><span>lanci</span></div><div class="${nD ? "dub" : ""}"><b>${nD}</b><span>da controllare</span></div></div>
+    <div class="cctrs">${ctr}</div>${ore || `<div class="empty"><p>Nessuna preda letta. Rifai la foto con il foglio intero e ben illuminato.</p></div>`}`;
+}
+function cartaLanciDaSalvare(d, p){
+  const out = [], err = [];
+  let n = 0;
+  d.ore.forEach(o => o.lanci.forEach(l => {
+    n++;
+    if (!l.prede.length) return;
+    if (obblig(p, "colore") && (l.colore === null || l.colore === "" || l.colore === undefined)) err.push(`lancio ${n}: distanza`);
+    if (obblig(p, "finaleLen") && !l.finaleLen) err.push(`lancio ${n}: lunghezza del finale`);
+    const usati = new Set(), prede = [];
+    l.prede.forEach(q => {
+      if (!q.specieId) err.push(`lancio ${n}: specie`);
+      if (obblig(p, "finaleDiam") && !q.finaleDiam) err.push(`lancio ${n}: diametro del finale`);
+      if (obblig(p, "finaleTipo") && !q.finaleTipo) err.push(`lancio ${n}: tipo di finale`);
+      let amo = Number(q.amo) || null;
+      if (amo && usati.has(amo)) err.push(`lancio ${n}: due prede sullo stesso amo`);
+      if (amo) usati.add(amo);
+      prede.push({ amo, specieId: q.specieId, cm: null, finaleDiam: q.finaleDiam || null, finaleTipo: q.finaleTipo || null });
+    });
+    prede.forEach(q => { if (!q.amo){ q.amo = [1, 2, 3].find(x => !usati.has(x)); usati.add(q.amo); } });
+    out.push({ ora: o.ora, colore: l.colore === "" || l.colore === undefined ? null : l.colore, coloreTipo: l.coloreTipo || null, finaleLen: l.finaleLen || null, piomboTipo: null, piomboPeso: null, prede });
+  }));
+  return { lanci: out, err: [...new Set(err)] };
+}
+async function cartaSalva(){
+  const d = sheet.draft, ctx = sheet.ctx, p = ctx.prova, er = document.getElementById("err");
+  const x = cartaLanciDaSalvare(d, p);
+  if (x.err.length){ er.textContent = "Completa prima: " + x.err.slice(0, 4).join("; ") + (x.err.length > 4 ? "…" : "."); return; }
+  if (!x.lanci.length){ er.textContent = "Non c’è nessuna preda da salvare."; return; }
+  const nD = d.ore.reduce((t, o) => t + cartaDubbiOra(o), 0);
+  if (nD && !d.avvisato){ d.avvisato = true; er.textContent = `Ci sono ancora ${nD} dati evidenziati: controllali, oppure premi di nuovo Salva per confermarli così.`; return; }
+  const btn = document.querySelector('[data-action="carta-salva"]'); if (btn){ btn.disabled = true; btn.textContent = "Salvataggio…"; }
+  try {
+    const r = await call("importaCartellino", ctx.provaId, cartaAuth(ctx), ctx.atletaId || null, x.lanci, d.b64);
+    cartaEsito = { provaId: ctx.provaId, atletaId: ctx.atletaId, testo: `${r.prede} ${r.prede === 1 ? "preda salvata" : "prede salvate"} dal cartellino di carta${r.foto ? ", con la foto" : ""}. Rifare la foto sostituisce questa importazione.` };
+    closeSheet();
+    if (ctx.who === "admin") mReloadProva(); else aRefresh();
+  } catch(e){
+    if (btn){ btn.disabled = false; btn.textContent = "Salva le prede"; }
+    er.textContent = e.code === "offline" ? "Serve la connessione per salvare." : e.message;
+  }
+}
+async function cartaVedi(){
+  const ctx = cartaCtx();
+  openSheet({ type:"cfoto", ctx, draft:{ stato:"lettura" } });
+  try { const r = await call("fotoCartellino", ctx.provaId, cartaAuth(ctx), ctx.atletaId || null); if (sheet && sheet.type === "cfoto") sheet.draft = { stato:"ok", src: "data:image/jpeg;base64," + r.b64 }; }
+  catch(e){ if (sheet && sheet.type === "cfoto") sheet.draft = { stato:"errore", msg: e.code === "offline" ? "Serve la connessione per vedere la foto." : e.message }; }
+  renderSheet();
+}
 function viewTabella(right){
   const sel = (tabSpecie && SPECIE_BY_ID[tabSpecie]) || SPECIE_BY_ID[PRINCIPALI[0]];
   const rows = sel.punti.map((v, k) => `<tr><td>${k + TAB_MIN} cm</td><td class="r">${v}</td></tr>`).join("");
@@ -1679,7 +1985,7 @@ function viewAtleta(){
   }
   const open = p.stato === "aperta";
   return brandRow(aRight()) + backHome() + aggLine(A.t, "agg-cart") + testata(p, titolo(p), A.lanci, A.cond, "a-cond", null, A.coppia ? "In coppia: " + A.coppia.membri.map(m => esc(m.nome)).join(" e ") : "") + netBar() + msgBox(A.msg, "err") +
-    (open ? "" : msgBox("L’attività è chiusa: trovi classifica e statistiche di tutti nella sezione Risultati.")) +
+    (open ? "" : msgBox("L’attività è chiusa: trovi classifica e statistiche di tutti nella sezione Risultati.")) + cartaBottoni(p, A.lanci, open && !A.senzaCoppia, false) +
     (A.senzaCoppia ? msgBox("Questa attività è a coppie: sei iscritto, ma un amministratore deve ancora abbinarti a un compagno. Appena succede potrai inserire le catture.", "warn") :
      A.lanci.length ? lanciHtml(p, A.lanci, open, A.coppia && A.coppia.membri) : `<div class="empty"><p>${open ? "Nessuna cattura ancora. Tocca “Aggiungi cattura” quando tiri su il primo pesce: puoi segnare fino a 3 prede per lancio." : "Nessuna cattura registrata in questa attività."}</p></div>`);
 }
@@ -1710,7 +2016,7 @@ function viewAdminProva(){
   const d = M.dati, p = d.prova, chiusa = p.stato === "chiusa";
   const cl = classifica(p, d.atleti, d.lanci);
   const body = M.sub === "condizioni" ? condDettaglio(M.cond, p) : M.sub === "partecipanti"
-    ? (chiusa ? "" : `<div class="row" style="margin-bottom:10px"><button class="btn accent small" data-action="m-aggiungi">${ICON.plus.replace("<svg", '<svg width="18" height="18"')} Aggiungi partecipanti</button></div>`) +
+    ? (chiusa ? "" : `<div class="row" style="margin-bottom:10px"><button class="btn accent small" data-action="m-aggiungi">${ICON.plus.replace("<svg", '<svg width="18" height="18"')} Aggiungi partecipanti</button>${cartaOk(p) ? `<button class="btn ghost small" data-action="carta-stampa">${ICON.stampa}Stampa cartellini</button>` : ""}</div>`) +
       (p.formato === "coppia" && (d.senzaCoppia || []).length ? `<div class="card senza"><b>Senza coppia (${d.senzaCoppia.length})</b>
         ${d.senzaCoppia.map(x => `<div class="sc"><span>${esc(x.nome)}</span>${chiusa ? "" : `<button class="btn ghost small" data-action="m-forma" data-id="${x.id}">Forma coppia</button>`}</div>`).join("")}</div>` : "") +
       (cl.length ? cl.map((r, i) => `<button class="rowbtn" data-action="m-atleta" data-id="${r.id}"><span class="pos">${i+1}</span>
@@ -1738,7 +2044,7 @@ function viewAdminAtleta(){
     `<div class="row" style="margin-bottom:14px">${open ? `<button class="btn accent small" data-action="nuovo-lancio">Aggiungi cattura</button>` : ""}
       ${posto}${p.importata ? "" : coppia ? (open ? `<button class="btn danger small" data-action="m-sciogli">Sciogli coppia</button>` : "") : `<button class="btn ghost small" data-action="m-pin">Nuovo PIN provvisorio</button>
       ${open ? `<button class="btn danger small" data-action="m-togli">Togli dall’attività</button>` : ""}`}</div>` +
-    (open ? "" : msgBox("L’attività è chiusa: per correggere le catture riaprila.")) +
+    (open ? "" : msgBox("L’attività è chiusa: per correggere le catture riaprila.")) + cartaBottoni(p, l, open, true) +
     (l.length ? lanciHtml(p, l, open, coppia ? a.membri : null) : `<div class="empty"><p>Nessuna cattura.</p></div>`);
 }
 function accFiltrati(){
@@ -2001,6 +2307,27 @@ function renderSheet(){
         <div class="err" id="err" role="alert"></div>
         <div class="sheetfoot"><button class="btn accent" data-action="f-salva">Aggiungi come nuovo cartellino</button></div>`;
     }
+  } else if (sheet.type === "stampa"){
+    const adm = sheet.ctx.who === "admin", n = adm ? (M.dati.atleti || []).length : 0;
+    body = `<header><h2>${adm ? "Stampa cartellini" : "Stampa cartellino"}</h2>${close}</header>
+      <p class="hint" style="margin-top:0">Foglio A4 orizzontale con le 4 ore, le maree e il tramonto già scritti. Il picchetto si scrive in spiaggia.</p>
+      <label class="stopz ${d.modo === "vuoti" ? "on" : ""}"><input type="radio" name="stm" value="vuoti" data-change="st-modo" ${d.modo === "vuoti" ? "checked" : ""}><span class="stt"><b>Fogli vuoti</b><small>Nome e picchetto si scrivono a mano.</small></span>
+        <span class="stn"><button class="iconbtn" data-action="st-meno" aria-label="Un foglio in meno">−</button><b>${d.n}</b><button class="iconbtn" data-action="st-piu" aria-label="Un foglio in più">+</button></span></label>
+      ${adm ? `<label class="stopz ${d.modo === "tutti" ? "on" : ""}"><input type="radio" name="stm" value="tutti" data-change="st-modo" ${d.modo === "tutti" ? "checked" : ""} ${n ? "" : "disabled"}><span class="stt"><b>Uno per partecipante</b><small>${n ? `${n} ${n === 1 ? "foglio" : "fogli"} con i nomi, in ordine alfabetico.` : "Nessun partecipante ancora."}</small></span></label>` : ""}
+      <label class="stchk"><input type="checkbox" data-change="st-retro" ${d.retro ? "checked" : ""}> Esempio di compilazione sul retro</label>
+      <div class="sheetfoot"><button class="btn accent" data-action="st-crea">${ICON.stampa}Crea il PDF</button></div>
+      <p class="hint">Si apre la stampa del telefono: puoi stampare subito oppure salvare il PDF e inviarlo.</p>`;
+  } else if (sheet.type === "carta"){
+    if (d.stato === "lettura") body = `<header><h2>Leggo il cartellino</h2></header><div class="flettura"><div class="spin"></div><p>Leggo tutto il foglio…<br><span class="hint">di solito 10–20 secondi${d.kb ? ` · foto alleggerita a ${d.kb} KB` : ""}</span></p></div>`;
+    else if (d.stato === "errore") body = `<header><h2>Lettura non riuscita</h2>${close}</header><p>${esc(d.msg)}</p><p class="hint">Riprova con il foglio intero nella foto (i 4 quadratini neri devono vedersi), appoggiato e ben illuminato.</p>`;
+    else body = `<header><h2>Controlla le prede lette</h2>${close}</header>
+      ${d.simulata ? `<p class="hint" style="margin-top:0"><b>Simulazione:</b> qui la foto non viene letta davvero, compare un cartellino d’esempio. Nella versione Google la legge Gemini.</p>` : ""}
+      ${cartaRevisione(d, sheet.ctx.prova)}
+      <div class="err" id="err" role="alert"></div>
+      <div class="sheetfoot"><label class="btn ghost">Rifai foto<input type="file" accept="${ACC_FOTO}" data-change="carta-foto" hidden></label><button class="btn accent" data-action="carta-salva">Salva le prede</button></div>`;
+  } else if (sheet.type === "cfoto"){
+    body = `<header><h2>Foto del cartellino</h2>${close}</header>` + (d.stato === "lettura" ? `<div class="flettura"><div class="spin"></div><p>Carico la foto…</p></div>`
+      : d.stato === "errore" ? `<p>${esc(d.msg)}</p>` : `<img class="cfimg" src="${d.src}" alt="Foto del cartellino di carta"><p class="hint">Allarga con due dita per leggere i dettagli.</p>`);
   } else if (sheet.type === "posto"){
     body = `<header><h2>Settore e picchetto</h2>${close}</header>
       <div class="grid2"><label class="field">Settore<select class="sel" data-sf="settore"><option value="">–</option>${"ABCDEFGHIJ".split("").map(x => `<option ${d.settore === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
@@ -2057,7 +2384,9 @@ function renderSheet(){
       <p><b>iPhone (Safari):</b> tocca il tasto Condividi in basso, poi “Aggiungi alla schermata Home”.</p>
       <p class="hint">Comparirà l’icona del Pellicano: da lì l’app si apre a schermo intero, anche senza rete, e si aggiorna da sola quando c’è connessione.</p>`;
   }
-  slot.innerHTML = `<div class="overlay" data-action="overlay"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  const prima = slot.querySelector(".sheet"), sc = prima && prima.dataset.tipo === sheet.type ? prima.scrollTop : 0;
+  slot.innerHTML = `<div class="overlay" data-action="overlay"><div class="sheet" role="dialog" aria-modal="true" data-tipo="${sheet.type}">${body}</div></div>`;
+  if (sc){ const dopo = slot.querySelector(".sheet"); if (dopo) dopo.scrollTop = sc; }
 }
 function orarioTxt(d){ return d.inizio ? `Dalle <b>${esc(d.inizio)}</b> alle <b>${fineDi(d)}</b>, ${nOre(d)} ${nOre(d) === 1 ? "ora" : "ore"} di pesca.` : ""; }
 function openSheet(s){ sheet = s; renderSheet(); }
@@ -2203,6 +2532,23 @@ document.addEventListener("click", async e => {
   if (a === "mc-apri"){ const m = mcStore(); m.attivo = m.attivo === el.dataset.id ? null : el.dataset.id; mcSave(m); mcEdAperto = true; mcEdit = null; return render(); }
   if (a === "mc-elimina"){ if (!confirmTap(el, "mc-el", "Tocca di nuovo per eliminarlo")) return; const m = mcStore(); m.cartellini = m.cartellini.filter(x => x.id !== m.attivo); m.attivo = null; mcSave(m); return render(); }
   if (a === "f-del"){ sheet.draft.righe.splice(Number(el.dataset.i), 1); return renderSheet(); }
+  if (a === "carta-stampa"){ const ctx = cartaCtx(); return openSheet({ type:"stampa", ctx, draft:{ modo:"vuoti", n:1, retro:true } }); }
+  if (a === "st-meno" || a === "st-piu"){ e.preventDefault(); const d = sheet.draft; d.n = Math.max(1, Math.min(30, d.n + (a === "st-piu" ? 1 : -1))); d.modo = "vuoti"; return renderSheet(); }
+  if (a === "st-crea"){
+    const d = sheet.draft, ctx = sheet.ctx;
+    const nomi = d.modo === "tutti" ? (M.dati.atleti || []).map(x => x.nome).sort((x, y) => x.localeCompare(y, "it")) : Array.from({ length: d.n }, () => "");
+    closeSheet(); return stampaCartellini(ctx.prova, nomi, d.retro, ctx.cond);
+  }
+  if (a === "carta-vedi") return cartaVedi();
+  if (a === "carta-salva") return cartaSalva();
+  if (a === "cora-t"){ e.preventDefault(); const o = el.dataset.ora; sheet.draft.aperte[o] = !sheet.draft.aperte[o]; return renderSheet(); }
+  if (a === "cl-ok"){ const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l]; l.dubbi = l.dubbi.filter(x => x !== "prede"); return renderSheet(); }
+  if (a === "cp-del"){
+    const o = sheet.draft.ore[+el.dataset.o], l = o.lanci[+el.dataset.l]; l.prede.splice(+el.dataset.p, 1);
+    if (!l.prede.length) o.lanci.splice(+el.dataset.l, 1); else l.dubbi = l.dubbi.filter(x => x !== "prede");
+    if (!o.lanci.length) sheet.draft.ore.splice(+el.dataset.o, 1);
+    return renderSheet();
+  }
   if (a === "f-add"){ sheet.draft.righe.push({ s:"", cm:"", incerta:true }); return renderSheet(); }
   if (a === "f-salva"){
     const d = sheet.draft, prede = [];
@@ -2447,6 +2793,15 @@ document.addEventListener("change", e => {
   if (el.dataset.sfChk && sheet){ sheet.draft[el.dataset.sfChk] = el.checked; return; }
   if (el.dataset.sfRadio && sheet){ sheet.draft[el.dataset.sfRadio] = el.value; return; }
   if (el.dataset.selAcc && sheet){ sheet.draft.sel[el.dataset.selAcc] = el.checked; const b = document.querySelector("[data-action=save-partecipanti]"); if (b){ const n = Object.values(sheet.draft.sel).filter(Boolean).length; b.textContent = "Aggiungi" + (n ? " (" + n + ")" : ""); } return; }
+  if (c === "carta-foto"){ const f = el.files && el.files[0]; el.value = ""; if (f) cartaLeggi(f); return; }
+  if (c === "st-modo"){ sheet.draft.modo = el.value; return renderSheet(); }
+  if (c === "st-retro"){ sheet.draft.retro = el.checked; return; }
+  if (c === "cl-f" || c === "cp-f"){
+    const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l], f = el.dataset.f, t = c === "cl-f" ? l : l.prede[+el.dataset.p];
+    const v = el.value === "" ? null : (["colore","finaleLen","amo"].includes(f) ? Number(el.value) : el.value);
+    t[f] = v; t.dubbi = t.dubbi.filter(x => x !== f); sheet.draft.avvisato = false;
+    el.classList.remove("inc"); return renderSheet();
+  }
   if (c === "mc-foto"){ const f = el.files && el.files[0]; el.value = ""; if (f) leggiFoto(f); return; }
   if (c === "f-specie"){ const i = Number(el.dataset.i), x = sheet.draft.righe[i]; x.s = el.value; x.incerta = false; const pt = document.getElementById("fpt" + i); if (pt) pt.textContent = x.s && x.cm ? puntiPreda(x.s, Number(x.cm)) + mcBonus(null) : "–"; el.closest(".frow").classList.remove("inc"); return; }
   if (c === "imp-file"){
