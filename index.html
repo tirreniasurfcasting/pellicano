@@ -1296,6 +1296,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .csel.inc{background:var(--warn);color:var(--warn-ink);border-color:#D9A520}
 .cavv{background:var(--warn);color:var(--warn-ink);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 0 6px}
 .cavv .linklike{font-size:13px;margin-left:4px}
+.clt{display:flex;align-items:center;justify-content:space-between;gap:8px}.clt .cora4{flex:0 0 auto;max-width:52%}.clt .cora4 .cpill{min-height:34px;font-size:14px}
 .cok{display:flex;justify-content:flex-end;margin:2px 0 8px}.cok .btn{min-height:34px;font-size:13px;gap:6px}.cok svg{width:16px;height:16px}
 .cfimg{width:100%;border-radius:8px;border:1px solid var(--line);display:block;touch-action:pinch-zoom}
 #stampa{display:none}
@@ -2273,7 +2274,14 @@ function mappaSheet(d, adm, close){
 }
 
 /* ---------------- Cartellino di carta: stampa, foto e importazione ---------------- */
-const cartaOk = p => !!p && ["provacampo","allenamento"].includes(tipoDi(p)) && durataDi(p) <= 240 && !p.stagione && !p.importata;
+const cartaOk = p => !!p && ["provacampo","allenamento"].includes(tipoDi(p)) && durataDi(p) <= 360 && !p.stagione && !p.importata;
+/* i 4 quadranti del cartellino: le prime tre ore da un'ora, l'ultimo quadrante prende tutto il tempo che resta (fino a 6 ore in totale) */
+function cartaQuadrante(p, h){
+  const start = inizioMs(p), fine = start + durataDi(p) * 60000, da = start + (h - 1) * 3600000;
+  const a = h === 4 ? Math.max(Math.min(start + 4 * 3600000, fine), fine) : Math.min(start + h * 3600000, fine);
+  const ore = []; for (let k = h; da < fine && start + (k - 1) * 3600000 < a && (h === 4 || k === h); k++) ore.push(k);
+  return { da, a, usata: da < fine, ore };
+}
 const CARTA_COL = [["PREDE",["1","2","3"],3.6,"x"],["AMO",["A","C","B"],3.6,"x"],[null,["SPECIE"],32.5,"w"],["DISTANZA",["0","1","2","3","4","5","6","7","8"],3.6,"x"],
   ["BOBINA",["NY","PE"],4.5,"x"],["FINALE",["Ø"],14,"w"],["TIPO",["FC","NY"],4.5,"x"],["LUNGH.",["cm"],15,"w"]];
 const CARTA_NUM = "①②③④⑤⑥⑦⑧";
@@ -2318,7 +2326,7 @@ function cartaPagina(p, nome, cond){
   }
   const ln = luna(start).nome; info.push(/^luna/i.test(ln) ? `<b>${esc(ln)}</b>` : `Luna <b>${esc(ln.toLowerCase())}</b>`);
   const quad = [1, 2, 3, 4].map(h => {
-    const da = start + (h - 1) * 3600000, a = Math.min(start + h * 3600000, fine), usata = da < fine;
+    const { da, a, usata } = cartaQuadrante(p, h);
     return `<div class="q ${usata ? "" : "off"}"><div class="qh"><b>ORA ${h}</b><span>${usata ? hmT(da) + " – " + hmT(a) : "non prevista"}</span></div>${cartaTabella(12, {}, 1, false)}</div>`;
   }).join("");
   return `<section class="pg"><b class="fd tl"></b><b class="fd tr"></b><b class="fd bl"></b><b class="fd br"></b>
@@ -2728,7 +2736,7 @@ async function cartaInvia(){
 }
 const cartaDubbiLancio = l => l.dubbi.length + l.prede.reduce((t, q) => t + q.dubbi.length, 0);
 function cartaDividi(o, li, pi){
-  const L = o.lanci[li], nuovo = { colore: L.colore, coloreTipo: L.coloreTipo, finaleLen: L.finaleLen, segnate: null, dubbi: [], prede: L.prede.splice(pi) };
+  const L = o.lanci[li], nuovo = { ora: L.ora, colore: L.colore, coloreTipo: L.coloreTipo, finaleLen: L.finaleLen, segnate: null, dubbi: [], prede: L.prede.splice(pi) };
   nuovo.prede[0].dubbi = nuovo.prede[0].dubbi.filter(x => x !== "lancio");
   L.dubbi = L.dubbi.filter(x => x !== "prede"); o.lanci.splice(li + 1, 0, nuovo);
 }
@@ -2756,12 +2764,13 @@ function cartaRevisione(d, p){
   let nl = 0;
   const ore = d.ore.map((o, oi) => {
     const np = o.lanci.reduce((s, l) => s + l.prede.length, 0), dub = cartaDubbiOra(o);
-    const da = start + (o.ora - 1) * 3600000, a = Math.min(start + o.ora * 3600000, fine);
+    const Q = cartaQuadrante(p, o.ora), da = Q.da, a = Q.a;
     const lanci = o.lanci.map((l, li) => {
       nl++;
       const at = `data-o="${oi}" data-l="${li}"`;
       const pill = (f, opts, label) => `<label class="cpw">${cartaSel("cl-f", at + ` data-f="${f}"`, opts, l[f], l.dubbi.includes(f), label, "cpill")}</label>`;
-      const testa = `<div class="clh"><b>Lancio ${nl} · ${NOMI[Math.min(l.prede.length, 3)] || "singola"}</b>
+      const scegliOra = Q.ore.length > 1 ? `<label class="cpw cora4">${cartaSel("cl-f", at + ' data-f="ora"', Q.ore.map(k => [k, "Ore " + hmT(start + (k - 1) * 3600000) + "–" + hmT(Math.min(start + k * 3600000, fine))]), l.ora || o.ora, false, "Ora", "cpill")}</label>` : "";
+      const testa = `<div class="clh"><div class="clt"><b>Lancio ${nl} · ${NOMI[Math.min(l.prede.length, 3)] || "singola"}</b>${scegliOra}</div>
         <div class="clf">${pill("colore", DIST.map(x => [x, "Dist. " + x]), "Distanza")}${pill("coloreTipo", COL_TIPO.map(x => [x, "Bobina " + x]), "Bobina")}${pill("finaleLen", FIN_LEN.map(x => [x, x + " cm"]), "Lunghezza")}</div></div>`;
       const avv = l.dubbi.includes("prede") ? `<div class="cavv">${l.segnate ? `Sul foglio la casella PREDE dice ${l.segnate}, qui ${l.prede.length === 1 ? "c’è 1 preda" : "ci sono " + l.prede.length + " prede"}: usa “Stesso lancio” per unire o separare.` : "Più di 3 prede in un lancio: separale."} <button class="linklike" data-action="cl-ok" ${at}>Va bene così</button></div>` : "";
       const lega = (q, on, attr, pi) => `<div class="clkrow"><button class="clk ${on ? "on" : ""} ${q.dubbi.includes("lancio") ? "inc" : ""}" data-action="${on ? "cl-split" : "cl-merge"}" ${attr}><span class="sw"></span>Stesso lancio della preda sopra${q.dubbi.includes("lancio") ? " <em>da controllare</em>" : ""}</button>${q.dubbi.includes("lancio") ? `<button class="linklike" data-action="cl-lok" ${at} data-p="${pi}">Va bene così</button>` : ""}</div>`;
@@ -2802,7 +2811,7 @@ function cartaLanciDaSalvare(d, p){
       prede.push({ amo, specieId: q.specieId, cm: null, finaleDiam: q.finaleDiam || null, finaleTipo: q.finaleTipo || null });
     });
     prede.forEach(q => { if (!q.amo){ q.amo = [1, 2, 3].find(x => !usati.has(x)); usati.add(q.amo); } });
-    out.push({ ora: o.ora, colore: l.colore === "" || l.colore === undefined ? null : l.colore, coloreTipo: l.coloreTipo || null, finaleLen: l.finaleLen || null, piomboTipo: null, piomboPeso: null, prede });
+    out.push({ ora: l.ora || o.ora, colore: l.colore === "" || l.colore === undefined ? null : l.colore, coloreTipo: l.coloreTipo || null, finaleLen: l.finaleLen || null, piomboTipo: null, piomboPeso: null, prede });
   }));
   return { lanci: out, err: [...new Set(err)] };
 }
@@ -3912,7 +3921,7 @@ document.addEventListener("change", e => {
   if (c === "st-retro"){ sheet.draft.retro = el.checked; return; }
   if (c === "cl-f" || c === "cp-f"){
     const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l], f = el.dataset.f, t = c === "cl-f" ? l : l.prede[+el.dataset.p];
-    const v = el.value === "" ? null : (["colore","finaleLen","amo"].includes(f) ? Number(el.value) : el.value);
+    const v = el.value === "" ? null : (["colore","finaleLen","amo","ora"].includes(f) ? Number(el.value) : el.value);
     const chiave = f === "specieId" ? "specie" : f;
     t[f] = v; t.dubbi = t.dubbi.filter(x => x !== chiave); sheet.draft.avvisato = false;
     el.classList.remove("inc"); return renderSheet();
