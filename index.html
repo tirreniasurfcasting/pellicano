@@ -398,6 +398,8 @@ select.mc{text-align-last:center}
 .bolle .rl{stroke:var(--muted);stroke-width:2}
 .bolle .rl.off{stroke:var(--line)}
 .bolle .rh{fill:var(--line)}
+.bolle .sk{fill:var(--track)}
+.bolle .skn{font-size:12px;font-weight:700;fill:var(--ink);font-family:"Barlow",system-ui,sans-serif}
 .csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .csum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--muted)}
 .csum strong{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:21px;color:var(--ink);font-weight:600;line-height:1.1;white-space:nowrap}
@@ -1386,7 +1388,10 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function(){ na
 const DEMO = false;
 const LSP = "picchetto2.";
 
-const FIN_LEN = [50,80,100,130,150,200];
+const FIN_LEN = [50,80,100,130,150,200,"Longa"];
+/* lunghezza del finale: un numero in cm oppure "Longa" (un calamento che non si misura in cm) */
+const finLen = v => { if (v === "" || v === null || v === undefined) return null; if (/^\s*l(onga)?\s*$/i.test(String(v))) return "Longa"; const n = Number(v); return isFinite(n) ? n : String(v); };
+const finLenTxt = v => v === "Longa" ? "Longa" : v + " cm";
 const FIN_DIAM = ["0.10","0.115","0.128","0.148","0.165","0.18","0.20","0.225"];
 const FIN_TIPO = ["FC","NY"];
 const DIST = [0,1,2,3,4,5,6,7,8];
@@ -1878,7 +1883,7 @@ function lanciHtml(prova, lanci, editable, membri){
     const prede = l.prede.slice().sort((x, y) => (y.amo || 0) - (x.amo || 0));
     const corte = prede.map(p => `<span class="lc-p">${esc(nomeBreve(p.specieId))} ${cmTxt(p)}</span>`).join("");
     const chiL = coppia ? (prede.map(q => q.presoDa).find(Boolean) || "") : "";
-    const meta = [`Ora ${l.ora}`, l.colore != null ? `colore ${l.colore}${l.coloreTipo ? " " + esc(l.coloreTipo) : ""}` : (l.coloreTipo ? "colore " + esc(l.coloreTipo) : ""), l.finaleLen ? `finale cm ${l.finaleLen}` : "",
+    const meta = [`Ora ${l.ora}`, l.colore != null ? `colore ${l.colore}${l.coloreTipo ? " " + esc(l.coloreTipo) : ""}` : (l.coloreTipo ? "colore " + esc(l.coloreTipo) : ""), l.finaleLen ? `finale ${esc(finLenTxt(l.finaleLen))}` : "",
       (l.piomboTipo || l.piomboPeso) ? [l.piomboTipo ? esc(l.piomboTipo) : "piombo", l.piomboPeso ? l.piomboPeso + " g" : ""].filter(Boolean).join(" ") : ""].filter(Boolean).join(", ");
     const badge = (l._pending ? `<span class="tag warn">Da inviare</span>` : "") + (l.modificatoDa ? `<span class="tag warn">Corretta da ${esc(l.modificatoDa)}</span>` : "");
     const dett = !aperto ? "" : `<div class="lc-d">` + prede.map(p => {
@@ -2016,7 +2021,7 @@ function statsHtml(prova, lanci, membri){
   const W = 320, X0 = 62, CW = (W - X0) / FIN_LEN.length, Y = { 3: 22, 2: 58, 1: 94 };
   const nFA = (f, a) => prede.filter(x => x.l.finaleLen === f && x.amo === a).length;
   const maxFA = Math.max(1, ...FIN_LEN.flatMap(f => [1,2,3].map(a => nFA(f, a))));
-  let rig = `<text x="0" y="${Y[3] + 4}" class="sx">Alto</text><text x="0" y="${Y[2] + 4}" class="sx">Centro</text><text x="0" y="${Y[1] + 4}" class="sx">Basso</text>`;
+  let rig = `<text x="0" y="${Y[3] + 4}" class="sx">Alto</text><text x="0" y="${Y[2] + 4}" class="sx">Centro</text><text x="0" y="${Y[1] + 4}" class="sx">Basso</text><text x="0" y="124" class="sx">cm</text><text x="0" y="142" class="sx">catture</text>`;
   FIN_LEN.forEach((f, k) => {
     const cx = X0 + CW * (k + 0.5), tot = prede.filter(x => x.l.finaleLen === f).length;
     rig += `<line x1="${cx}" y1="8" x2="${cx}" y2="106" class="${tot ? "rl" : "rl off"}"/>`;
@@ -2026,16 +2031,18 @@ function statsHtml(prova, lanci, membri){
         rig += `<circle cx="${cx}" cy="${Y[a]}" r="${r.toFixed(1)}" class="sb"/><text x="${cx}" y="${Y[a] + 4}" class="sn">${v}</text>`; }
       else rig += `<circle cx="${cx}" cy="${Y[a]}" r="2.5" class="rh"/>`;
     });
-    rig += `<text x="${cx}" y="124" class="${tot ? "sl" : "sx"}" text-anchor="middle">${f}</text><text x="${cx}" y="139" class="sx" text-anchor="middle">${tot} ${tot === 1 ? "cattura" : "catture"}</text>`;
+    rig += `<text x="${cx}" y="124" class="${tot ? "sl" : "sx"}" text-anchor="middle">${f}</text>` + (tot
+      ? `<rect x="${cx - 11}" y="130" width="22" height="17" rx="6" class="sk"/><text x="${cx}" y="142.5" class="skn" text-anchor="middle">${tot}</text>`
+      : `<text x="${cx}" y="142" class="sx" text-anchor="middle">–</text>`);
   });
-  const rigSvg = `<svg class="bolle rig" viewBox="0 0 ${W} 146" role="img" aria-label="Catture per lunghezza del finale e amo">${rig}</svg>`;
+  const rigSvg = `<svg class="bolle rig" viewBox="0 0 ${W} 150" role="img" aria-label="Catture per lunghezza del finale e amo">${rig}</svg>`;
   const cnt = fn => k => prede.filter(x => fn(x) === k).length;
   const vediPunti = tipoDi(prova) !== "allenamento", vediDist = obblig(prova, "colore"), vediFin = obblig(prova, "finaleLen"), vediAltri = obblig(prova, "finaleDiam");
   return segChi + (statFiltro ? `<div class="fchip">Solo <b>${esc(SPECIE_BY_ID[statFiltro].nome)}</b><button class="linklike" data-action="stat-clear">Mostra tutte</button></div>` : "") +
     `<div class="kpi" style="grid-template-columns:repeat(${vediPunti ? 3 : 2},1fr)"><div><strong>${prede.length}</strong>catture</div><div><strong>${nLanci}</strong>lanci</div>${vediPunti ? `<div><strong>${punti}</strong>punti</div>` : ""}</div>` +
     (vediDist ? `<h3>Distanza per specie</h3><p class="hint">Il numero nella bolla sono le catture; sotto, il totale per colore.</p>${bolleSvg(righeSp, true, false)}
     <h3>Distanza per ora di pesca</h3><p class="hint">Come si sposta il pesce durante l’attività.</p>${bolleSvg(righeOra, false, false)}` : "") +
-    `<h3>Per specie e ora</h3><p class="hint">Più scuro = più catture. Tocca una specie per filtrare tutta la pagina.</p>${heatSp}` +
+    `<h3>Per specie e ora</h3><p class="hint">Colore più acceso = più catture. Tocca una specie per filtrare tutta la pagina.</p>${heatSp}` +
     (vediFin ? `<h3>Per finale cm</h3><p class="hint">Ogni finale è disegnato come un terminale: le bolle sono le catture su ogni amo.</p>${rigSvg}` : "") +
     (vediAltri ? `<h3>Altri dati</h3>
     <div class="mgrid">
@@ -2335,7 +2342,7 @@ function cartaPagina(p, nome, cond){
   <div class="sub">${esc(fmtDate(p.data))} · ${esc(p.inizio)} – ${esc(fineDi(p))}${p.luogo ? " · " + esc(p.luogo) : ""} · ${info.join(" · ")}</div></div>
   <div class="who"><div class="f w1"><span class="lab">NOME E COGNOME</span><span class="ln hw">${esc(nome || "")}</span></div><div class="f"><span class="lab">PICCHETTO</span><span class="ln s"></span></div></div></div>
   <div class="grid">${quad}</div>
-  <div class="leg"><b>Come si compila</b> (esempio sul retro): una riga = una preda · sulla <b>prima riga del lancio</b>: ✕ su PREDE (1, 2 o 3), distanza, bobina e lunghezza · le altre prede dello stesso lancio nelle righe subito sotto · su ogni riga: ✕ sull’AMO, specie in stampatello, Ø del finale (16,5 = 0,165), ✕ sul tipo</div></section>`;
+  <div class="leg"><b>Come si compila</b> (esempio sul retro): una riga = una preda · sulla <b>prima riga del lancio</b>: ✕ su PREDE (1, 2 o 3), distanza, bobina e lunghezza (in cm, oppure LONGA) · le altre prede dello stesso lancio nelle righe subito sotto · su ogni riga: ✕ sull’AMO, specie in stampatello, Ø del finale (16,5 = 0,165), ✕ sul tipo</div></section>`;
 }
 function cartaEsempio(){
   const f = { 0: cartaRiga(3,"A","MORMORA",4,"PE","16,5","FC","130"), 1: cartaRiga(null,"C","SARAGO",null,null,"20","NY"), 2: cartaRiga(null,"B","MORMORA",null,null,"16,5","FC"),
@@ -2704,7 +2711,7 @@ function analizzaCarta(img, rot, p){
     return { ore, mosaico: cv.toDataURL("image/jpeg", 0.85).split(",")[1], righe: usate.length };
   });
 }
-window.__lettoreCarta = { mostra: p => { let el = document.getElementById("stampa"); if (!el){ el = document.createElement("div"); el.id = "stampa"; document.body.appendChild(el); } el.setAttribute("style", "display:block;position:absolute;left:0;top:0;background:#fff"); el.innerHTML = cartaPagina(p, "", null); const pg = el.querySelector(".pg"); pg.style.transform = "none"; pg.style.position = "relative"; }, analizzaCarta, cartaGeometria, trovaBande, lumi, fotoRuotata, CARTA_COL };
+window.__lettoreCarta = { stats: (a, b, c) => statsHtml(a, b, c), mostra: p => { let el = document.getElementById("stampa"); if (!el){ el = document.createElement("div"); el.id = "stampa"; document.body.appendChild(el); } el.setAttribute("style", "display:block;position:absolute;left:0;top:0;background:#fff"); el.innerHTML = cartaPagina(p, "", null); const pg = el.querySelector(".pg"); pg.style.transform = "none"; pg.style.position = "relative"; }, analizzaCarta, cartaGeometria, trovaBande, lumi, fotoRuotata, CARTA_COL };
 
 async function cartaInvia(){
   const ctx = sheet.ctx, img = sheet.draft.img, rot = sheet.draft.rot;
@@ -2771,7 +2778,7 @@ function cartaRevisione(d, p){
       const pill = (f, opts, label) => `<label class="cpw">${cartaSel("cl-f", at + ` data-f="${f}"`, opts, l[f], l.dubbi.includes(f), label, "cpill")}</label>`;
       const scegliOra = Q.ore.length > 1 ? `<label class="cpw cora4">${cartaSel("cl-f", at + ' data-f="ora"', Q.ore.map(k => [k, "Ore " + hmT(start + (k - 1) * 3600000) + "–" + hmT(Math.min(start + k * 3600000, fine))]), l.ora || o.ora, false, "Ora", "cpill")}</label>` : "";
       const testa = `<div class="clh"><div class="clt"><b>Lancio ${nl} · ${NOMI[Math.min(l.prede.length, 3)] || "singola"}</b>${scegliOra}</div>
-        <div class="clf">${pill("colore", DIST.map(x => [x, "Dist. " + x]), "Distanza")}${pill("coloreTipo", COL_TIPO.map(x => [x, "Bobina " + x]), "Bobina")}${pill("finaleLen", FIN_LEN.map(x => [x, x + " cm"]), "Lunghezza")}</div></div>`;
+        <div class="clf">${pill("colore", DIST.map(x => [x, "Dist. " + x]), "Distanza")}${pill("coloreTipo", COL_TIPO.map(x => [x, "Bobina " + x]), "Bobina")}${pill("finaleLen", FIN_LEN.map(x => [x, finLenTxt(x)]), "Lunghezza")}</div></div>`;
       const avv = l.dubbi.includes("prede") ? `<div class="cavv">${l.segnate ? `Sul foglio la casella PREDE dice ${l.segnate}, qui ${l.prede.length === 1 ? "c’è 1 preda" : "ci sono " + l.prede.length + " prede"}: usa “Stesso lancio” per unire o separare.` : "Più di 3 prede in un lancio: separale."} <button class="linklike" data-action="cl-ok" ${at}>Va bene così</button></div>` : "";
       const lega = (q, on, attr, pi) => `<div class="clkrow"><button class="clk ${on ? "on" : ""} ${q.dubbi.includes("lancio") ? "inc" : ""}" data-action="${on ? "cl-split" : "cl-merge"}" ${attr}><span class="sw"></span>Stesso lancio della preda sopra${q.dubbi.includes("lancio") ? " <em>da controllare</em>" : ""}</button>${q.dubbi.includes("lancio") ? `<button class="linklike" data-action="cl-lok" ${at} data-p="${pi}">Va bene così</button>` : ""}</div>`;
       const prede = l.prede.map((q, pi) => {
@@ -3798,7 +3805,7 @@ document.addEventListener("click", async e => {
   if (a === "modifica-lancio") return openLancio(el.dataset.id);
   if (a === "pick"){
     const f = el.dataset.field; let v = el.dataset.val;
-    if (["ora","colore","finaleLen","piomboPeso"].includes(f)) v = Number(v);
+    if (["ora","colore","piomboPeso"].includes(f)) v = Number(v); else if (f === "finaleLen") v = finLen(v);
     if (el.dataset.i != null) sheet.draft.prede[Number(el.dataset.i)][f] = v; else sheet.draft[f] = v;
     el.parentElement.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === el)));
     return;
@@ -3921,7 +3928,7 @@ document.addEventListener("change", e => {
   if (c === "st-retro"){ sheet.draft.retro = el.checked; return; }
   if (c === "cl-f" || c === "cp-f"){
     const l = sheet.draft.ore[+el.dataset.o].lanci[+el.dataset.l], f = el.dataset.f, t = c === "cl-f" ? l : l.prede[+el.dataset.p];
-    const v = el.value === "" ? null : (["colore","finaleLen","amo","ora"].includes(f) ? Number(el.value) : el.value);
+    const v = el.value === "" ? null : f === "finaleLen" ? finLen(el.value) : (["colore","amo","ora"].includes(f) ? Number(el.value) : el.value);
     const chiave = f === "specieId" ? "specie" : f;
     t[f] = v; t.dubbi = t.dubbi.filter(x => x !== chiave); sheet.draft.avvisato = false;
     el.classList.remove("inc"); return renderSheet();
@@ -3939,7 +3946,7 @@ document.addEventListener("change", e => {
     rd.readAsText(f); return;
   }
   if (c === "p-field"){ const i = Number(el.dataset.i); sheet.draft.prede[i][el.dataset.field] = el.value; return; }
-  if (c === "l-field"){ const f = el.dataset.field; sheet.draft[f] = el.value === "" ? "" : ["ora","colore","finaleLen","piomboPeso"].includes(f) ? Number(el.value) : el.value; return; }
+  if (c === "l-field"){ const f = el.dataset.field; sheet.draft[f] = el.value === "" ? "" : f === "finaleLen" ? finLen(el.value) : ["ora","colore","piomboPeso"].includes(f) ? Number(el.value) : el.value; return; }
   if (c === "p-specie"){ const i = Number(el.dataset.i); sheet.draft.prede[i].specieId = el.value; const pp = document.getElementById("pp"+i); if (pp) pp.textContent = ppText(i, sheet.draft.prede[i]); return; }
   if (c === "a-sel"){ A.risSel = el.value; statFiltro = null; return render(); }
   if (c === "acc-f"){ M.accF = el.value; const l = document.getElementById("acclist"); if (l) l.innerHTML = accRighe(); return; }
