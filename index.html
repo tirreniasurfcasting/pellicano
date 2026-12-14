@@ -256,6 +256,8 @@ h2{margin-top:14px}
 .mc{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 4px;text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:600;-webkit-appearance:none;appearance:none}
 select.mc{text-align-last:center}
 .mc:focus{border-color:var(--tide);outline:none;box-shadow:0 0 0 2px var(--tide-soft)}
+.spw{position:relative;display:block;min-width:0}.spw .mc.sp.conx{padding-right:40px}
+.spx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer}.spx svg{width:18px;height:18px}
 .mc.sp{text-align:left;font-family:inherit;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 .mc.sp.vuoto{border-style:dashed;color:var(--muted);font-weight:400}
 .mnote{background:none;border:0;min-height:44px;min-width:36px;color:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
@@ -413,7 +415,22 @@ select.mc{text-align-last:center}
 .hcv small{font-size:12px;color:var(--muted)}
 .hcv .arr{align-self:center}
 .hcm{color:var(--tide);font-weight:700}
+.srows{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.srow{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 8px}
+.srow.evid{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.srm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:4px 0;cursor:pointer}
+.sri{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--track);color:var(--tide)}.sri svg{width:18px;height:18px}
+.srow.evid .sri{background:var(--accent);color:#fff}
+.srt{min-width:0;display:flex;flex-direction:column}.srt b{font-size:15px}.srt small{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srt .okt{color:var(--tide)}.srt .warnt{color:var(--warn,#c98a12);white-space:normal}
+.rpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--track);color:var(--ink);border-radius:999px;padding:7px 11px;font:600 13px "Barlow",system-ui,sans-serif;cursor:pointer}
+.rpill svg{width:15px;height:15px}.rpill.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.srch{flex:0 0 30px;height:34px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer}
+.spin.sm{width:12px;height:12px;border-width:2px}
+.gpsbox.nobox{border:0;background:none;padding:0;margin:0}.gpsbox.nobox .gpsh b:empty{display:none}
+body.confab #app{padding-bottom:86px}
 .hc2{font-size:13px;color:var(--muted);margin-top:2px;padding-left:52px}
+.hwave{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink)}.hwv{display:inline-flex;align-items:center;gap:4px}.hwv .arr{width:14px;height:14px}
 .brand .who{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .brand b{white-space:nowrap}
 .brand .who .badge{font-size:12px}
@@ -1860,7 +1877,7 @@ function testata(prova, titolo, lanci, cond, action, sotto, extra){
     const t = (ic, val, lbl) => `<span class="tile">${ic}<b>${val}</b>${lbl}</span>`;
     tiles = `<button class="tiles" data-action="${action}" aria-label="Condizioni: apri i dettagli">
       ${t(tr === "in calo" ? IC.giu : IC.su, m ? fmtTime(m.t) : "–", m ? m.tipo : "marea")}
-      ${t(freccia(o.ventoDir), dirLbl(o.ventoDir) + " " + o.ventoKmh, "km/h")}
+      ${t(freccia(o.ventoDir), daDir(o.ventoDir) + " " + o.ventoKmh, "km/h")}
       ${t(IC.onda, decimale(o.onda) + " m", "onda")}
       ${t(IC.tramonto, esc(cond.tramonto), "tramonto")}
       ${t(IC.goccia, cond.acqua + "°", "acqua")}</button>`;
@@ -2231,6 +2248,32 @@ function gpsBox(p){
     <div class="mcazioni n2">${open ? `<button class="mcaz prim" data-action="gps-salva" ${g && g.stato === "cerco" ? "disabled" : ""}>${ICON.gps}<span>${mio ? "Aggiorna GPS" : "GPS picchetto"}</span></button>` : ""}
     <button class="mcaz" data-action="gps-mappa" ${pos.length ? "" : "disabled"}>${ICON.mappa}<span>Mappa di tutti${pos.length ? " (" + pos.length + ")" : ""}</span></button></div></div>`;
 }
+/* pagina Cartellino: picchetto e cartellino di carta come due righe compatte; i dettagli si aprono in un pannello */
+function strumentiRighe(p, lanci, apertaCart){
+  const pos = A.pos || [], mio = pos.find(x => x.id === mioIdA()), g = A.gps;
+  const open = p.stato === "aperta" && !A.join && !A.senzaCoppia;
+  let out = "";
+  if (open || pos.length){
+    const cerco = g && g.stato === "cerco", evid = open && !mio && !cerco;
+    const sub = cerco ? `<span class="spin sm"></span>Cerco il segnale GPS…${g.acc ? " ±" + g.acc + " m" : ""}`
+      : g && g.stato === "errore" ? `<span class="warnt">${esc(g.msg)}</span>`
+      : mio ? `<span class="okt">salvato alle ${hmT(mio.t)}${mio.acc ? " · ±" + mio.acc + " m" : ""}</span>`
+      : open ? "Sei al tuo posto? Tocca GPS" : "posizione non salvata";
+    const pill = evid ? `<button class="rpill acc" data-action="gps-salva">${ICON.gps}GPS</button>`
+      : pos.length ? `<button class="rpill" data-action="gps-mappa">${ICON.mappa}Mappa (${pos.length})</button>` : "";
+    out += `<div class="srow ${evid ? "evid" : ""}"><button class="srm" data-action="picch-apri" aria-label="Il mio picchetto: apri"><span class="sri">${ICON.gps}</span>
+      <span class="srt"><b>${evid ? "Salva il picchetto" : "Il mio picchetto"}</b><small>${sub}</small></span></button>${pill}<button class="srch" data-action="picch-apri" aria-label="Apri">›</button></div>`;
+  }
+  if (cartaOk(p)){
+    const foto = (lanci || []).some(l => String(l.id).indexOf("ft") === 0), imp = apertaCart, stampa = apertaCart;
+    if (imp || stampa || foto){
+      out += `<div class="srow"><button class="srm" data-action="carta-apri" aria-label="Cartellino di carta: apri"><span class="sri">${ICON.camera}</span>
+        <span class="srt"><b>Cartellino di carta</b><small>${foto ? "<span class=\"okt\">importato</span> · " : ""}${imp ? "fotografa, galleria o stampa" : "vedi la foto"}</small></span></button><button class="srch" data-action="carta-apri" aria-label="Apri">›</button></div>`;
+    }
+  }
+  const ok = cartaEsito && cartaEsito.provaId === p.id ? msgBox(cartaEsito.testo) : "";
+  return ok + (out ? `<div class="srows">${out}</div>` : "");
+}
 function gpsPosizione(onAcc){
   return new Promise(ok => {
     if (DEMO){
@@ -2250,18 +2293,19 @@ function gpsPosizione(onAcc){
   });
 }
 async function gpsSalva(){
-  const me = A; A.gps = { stato:"cerco", acc:null }; render();
-  const r = await gpsPosizione(acc => { if (A === me && A.gps){ A.gps.acc = acc; render(); } });
+  const rr = () => { render(); if (sheet && sheet.type === "picch") renderSheet(); };
+  const me = A; A.gps = { stato:"cerco", acc:null }; rr();
+  const r = await gpsPosizione(acc => { if (A === me && A.gps){ A.gps.acc = acc; rr(); } });
   if (A !== me) return;
   const MSG = { nonsupp:"Questo telefono non permette di leggere la posizione.", negato:"Hai negato l’accesso alla posizione: consentilo nelle impostazioni del telefono per questa app e riprova.",
     timeout:"Nessun segnale GPS: spostati all’aperto e riprova.", errore:"Non riesco a leggere la posizione: riprova." };
-  if (r.esito !== "ok" || !r.c){ A.gps = { stato:"errore", msg: MSG[r.esito] || MSG.errore }; return render(); }
-  if (r.c.accuracy > 100){ A.gps = { stato:"errore", msg:`Segnale troppo debole (±${Math.round(r.c.accuracy)} m): aspetta qualche secondo all’aperto e riprova.` }; return render(); }
+  if (r.esito !== "ok" || !r.c){ A.gps = { stato:"errore", msg: MSG[r.esito] || MSG.errore }; return rr(); }
+  if (r.c.accuracy > 100){ A.gps = { stato:"errore", msg:`Segnale troppo debole (±${Math.round(r.c.accuracy)} m): aspetta qualche secondo all’aperto e riprova.` }; return rr(); }
   try {
     const x = await call("salvaPicchettoGps", me.provaId, aAuth(), r.c.latitude, r.c.longitude, Math.round(r.c.accuracy));
     if (A !== me) return; A.pos = x.pos; A.gps = null; aSaveCache();
   } catch(e){ if (A === me) A.gps = { stato:"errore", msg: e.code === "offline" ? "Serve la connessione per salvare la posizione." : e.message }; }
-  render();
+  rr();
 }
 async function gpsMappa(){
   const adm = route.who === "admin";
@@ -2877,8 +2921,10 @@ function luna(t){
 }
 const DIRS = ["N","NE","E","SE","S","SO","O","NO"];
 const dirLbl = d => DIRS[Math.round((((d % 360) + 360) % 360) / 45) % 8];
+const daDir = d => "da " + dirLbl(d);
 /* la freccia indica dove va il vento (il dato dice da dove arriva) */
-const freccia = d => `<svg class="arr" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${(d + 180) % 360}deg)"><path d="M12 3v16M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* la direzione è quella da cui arriva il vento (o l'onda): la freccia punta dove va, come su Windy */
+const freccia = d => `<svg class="arr" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${((d % 360) + 360) % 360}deg)"><path d="M12 3v16M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const decimale = n => String(n).replace(".", ",");
 function oraRif(c){
   const now = Date.now();
@@ -2899,10 +2945,16 @@ function condStrip(c, action){
   const o = oraRif(c), m = prossimaMarea(c, o.t);
   return `<button class="cstrip" data-action="${action}" aria-label="Apri le condizioni dell’attività">${head("dettagli ›")}<div class="cchips">
     <span>Marea ${tendenzaMarea(c, o)}${m ? `, ${m.tipo} <b>${fmtTime(m.t)}</b>` : ""}</span>
-    <span>${freccia(o.ventoDir)}<b>${dirLbl(o.ventoDir)} ${o.ventoKmh}</b> km/h</span>
+    <span>${freccia(o.ventoDir)}<b>${daDir(o.ventoDir)} ${o.ventoKmh}</b> km/h</span>
     <span>Onda <b>${decimale(o.onda)}</b> m</span>
     <span>Tramonto <b>${esc(c.tramonto)}</b></span>
     <span>Acqua <b>${c.acqua}°</b></span></div></button>`;
+}
+/* mare vivo (onda del vento locale) e onda lunga (da lontano), quando il modello le dà separate */
+function ondeRiga(o){
+  const pz = (x, nome) => x && x.h != null ? `<span class="hwv">${freccia(x.dir || 0)}${nome} <b>${decimale(x.h)} m</b>${x.per ? " · " + decimale(x.per) + " s" : ""}${x.dir != null ? " " + daDir(x.dir) : ""}</span>` : "";
+  const r = pz(o.viva, "Mare vivo") + pz(o.lunga, "Onda lunga");
+  return r ? `<div class="hc2 hwave">${r}</div>` : "";
 }
 function cielo(o){
   if (o.pioggia) return "Pioggia " + decimale(o.pioggia) + " mm";
@@ -2968,15 +3020,15 @@ function condDettaglio(c, prova){
     const cm = Math.round(o.livello * 100);
     return `<div class="hcard ${inCorso && o === rif ? "now" : ""}">
       <div class="hc1"><b class="hct">${fmtTime(o.t)}</b>
-        <span class="hcv">${freccia(o.ventoDir)}<b>${dirLbl(o.ventoDir)} ${o.ventoKmh}</b><small>(${o.raffiche})</small></span>
+        <span class="hcv">${freccia(o.ventoDir)}<b>${daDir(o.ventoDir)} ${o.ventoKmh}</b><small>(${o.raffiche})</small></span>
         <span class="hcv"><b>${decimale(o.onda)}</b><small>m</small></span>
         <span class="hcv"><span class="hcm">${fm}</span><b>${cm > 0 ? "+" : ""}${cm}</b><small>cm</small></span></div>
-      <div class="hc2">${cielo(o)}, aria ${o.temp}°, ${o.pressione} hPa</div></div>`;
+      ${ondeRiga(o)}<div class="hc2">${cielo(o)}, aria ${o.temp}°, ${o.pressione} hPa</div></div>`;
   }).join("");
   const maree = c.maree.map(x => `${x.tipo === "alta" ? "alta" : "bassa"} ${fmtTime(x.t)}`).join(", ");
   return `<div class="gmeta">${esc(c.luogo)}, ${fmtDate(prova.data)} dalle ${esc(prova.inizio)} alle ${fineDi(prova)}</div>
     <div class="tiles ctiles">
-      <span class="tile">${freccia(rif.ventoDir)}<b>${dirLbl(rif.ventoDir)} ${rif.ventoKmh}</b>km/h</span>
+      <span class="tile">${freccia(rif.ventoDir)}<b>${daDir(rif.ventoDir)} ${rif.ventoKmh}</b>km/h</span>
       <span class="tile">${IC.onda}<b>${decimale(rif.onda)} m</b>onda</span>
       <span class="tile">${IC.luna}<b>${l.illum}%</b>${l.nome.toLowerCase()}</span>
       <span class="tile">${IC.goccia}<b>${c.acqua}°</b>acqua</span>
@@ -2986,8 +3038,8 @@ function condDettaglio(c, prova){
     <h3>Ora per ora</h3>
     <div class="hlegend"><span>Ora</span><span>Vento km/h (raffiche)</span><span>Onda</span><span>Marea</span></div>
     ${schede}
-    ${c.modello ? `<p class="hint" style="margin-top:12px">Meteo: ${esc(c.modello)}, tramite Open-Meteo.</p>` : ""}
-    <p class="hint">La freccia indica dove soffia il vento. Marea e onda sono previsioni da modello: utili come tendenza, non per la navigazione.${c.esempio ? " <b>Dati di esempio della simulazione</b>: nella versione Google arrivano dal servizio Open-Meteo." : " Dati: Open-Meteo (CC BY 4.0)."} Aggiornate alle ${fmtTime(c.aggiornato)}.</p>`;
+    ${c.modello ? `<p class="hint" style="margin-top:12px">Meteo: ${esc(c.modello)}${c.modelloOnde ? `; onde: ${esc(c.modelloOnde)}` : ""}, tramite Open-Meteo, nel punto di mare più vicino.</p>` : ""}
+    <p class="hint">La freccia indica dove vanno vento e onde; “da E” vuol dire che arrivano da est. <b>Mare vivo</b> è l’onda alzata dal vento locale, <b>onda lunga</b> quella che arriva da lontano. Marea e onda sono previsioni da modello: utili come tendenza, non per la navigazione.${c.esempio ? " <b>Dati di esempio della simulazione</b>: nella versione Google arrivano dal servizio Open-Meteo." : " Dati: Open-Meteo (CC BY 4.0)."} Aggiornate alle ${fmtTime(c.aggiornato)}.</p>`;
 }
 
 /* ---------- Viste atleta ---------- */
@@ -3094,7 +3146,7 @@ function viewAtleta(){
   }
   const open = p.stato === "aperta";
   return brandRow(aRight()) + backHome() + aggLine(A.t, "agg-cart") + testata(p, titolo(p), A.lanci, A.cond, "a-cond", null, A.coppia ? "In coppia: " + A.coppia.membri.map(m => esc(m.nome)).join(" e ") : "") + netBar() + msgBox(A.msg, "err") +
-    (open ? "" : msgBox("L’attività è chiusa: trovi classifica e statistiche di tutti nella sezione Risultati.")) + gpsBox(p) + cartaBottoni(p, A.lanci, open && !A.senzaCoppia, false) +
+    (open ? "" : msgBox("L’attività è chiusa: trovi classifica e statistiche di tutti nella sezione Risultati.")) + strumentiRighe(p, A.lanci, open && !A.senzaCoppia) +
     (A.senzaCoppia ? msgBox("Questa attività è a coppie: sei iscritto, ma un amministratore deve ancora abbinarti a un compagno. Appena succede potrai inserire le catture.", "warn") :
      A.lanci.length ? lanciHtml(p, A.lanci, open, A.coppia && A.coppia.membri) : `<div class="empty"><p>${open ? "Nessuna cattura ancora. Tocca “Aggiungi cattura” quando tiri su il primo pesce: puoi segnare fino a 3 prede per lancio." : "Nessuna cattura registrata in questa attività."}</p></div>`);
 }
@@ -3207,6 +3259,7 @@ function render(){
   app.innerHTML = demoBar() + (route.who === "login" ? viewLogin() : route.who === "nuovopin" ? viewNuovoPin() : route.who === "home" ? viewHome() : route.who === "atleta" ? viewAtleta() : viewAdmin());
   renderTabs();
   const showFab = route.who === "atleta" && A && !A.join && !A.senzaCoppia && A.prova && A.prova.stato === "aperta" && A.tab === "cartellino";
+  document.body.classList.toggle("confab", !!showFab);
   document.getElementById("fabslot").innerHTML = showFab ? `<button class="fab" data-action="nuovo-lancio">${ICON.plus}Aggiungi cattura</button>` : "";
   montaMappe();
 }
@@ -3288,7 +3341,7 @@ function matriceHtml(d){
       const s = SPECIE_BY_ID[p.specieId];
       return `<div class="mrow">
         <span class="amol">${amoNome(p.amo)}<b id="pt${i}" class="${/^Senza/.test(infoText(p)) ? "no" : ""}">${esc(infoText(p))}</b></span>
-        <button type="button" class="mc sp ${s ? "" : "vuoto"}" data-action="pick-specie" data-i="${i}" aria-label="Specie amo ${amoNome(p.amo).toLowerCase()}${s ? ": " + esc(s.nome) : ""}">${s ? esc(s.nome.split(" / ")[0]) : "vuoto"}</button>
+        <span class="spw"><button type="button" class="mc sp ${s ? "conx" : "vuoto"}" data-action="pick-specie" data-i="${i}" aria-label="Specie amo ${amoNome(p.amo).toLowerCase()}${s ? ": " + esc(s.nome) : ""}">${s ? esc(s.nome.split(" / ")[0]) : "vuoto"}</button>${s ? `<button type="button" class="spx" data-action="p-svuota" data-i="${i}" aria-label="Togli la preda dall'amo ${amoNome(p.amo).toLowerCase()}">${ICON.x}</button>` : ""}</span>
         <input class="mc ${oCm ? "" : "opz"}" id="cm${i}" aria-label="Misura amo ${amoNome(p.amo).toLowerCase()} in cm" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="–" value="${esc(p.cm)}" data-input="p-cm" data-digits="3" data-i="${i}">
         <select class="mc ${oD ? "" : "opz"}" aria-label="Diametro finale amo ${amoNome(p.amo).toLowerCase()}" data-change="p-field" data-field="finaleDiam" data-i="${i}">${(oD ? opt : optVuoto)(FIN_DIAM, p.finaleDiam, dec)}</select>
         <select class="mc ${oT ? "" : "opz"}" aria-label="Tipo finale amo ${amoNome(p.amo).toLowerCase()}" data-change="p-field" data-field="finaleTipo" data-i="${i}">${(oT ? opt : optVuoto)(FIN_TIPO, p.finaleTipo)}</select>
@@ -3419,6 +3472,11 @@ function renderSheet(){
     }
   } else if (sheet.type === "mappa"){
     body = mappaSheet(d, sheet.ctx.adm, close);
+  } else if (sheet.type === "picch"){
+    body = `<header><h2>Il mio picchetto</h2>${close}</header>` + (A.prova ? gpsBox(A.prova).replace('<div class="gpsbox"><div class="gpsh"><b>Il mio picchetto</b>', '<div class="gpsbox nobox"><div class="gpsh"><b></b>') : "");
+  } else if (sheet.type === "cartaopz"){
+    body = `<header><h2>Cartellino di carta</h2>${close}</header>` + (A.prova ? cartaBottoni(A.prova, A.lanci, A.prova.stato === "aperta" && !A.senzaCoppia, false).replace('<div class="cartah">Cartellino di carta</div>', "") : "") +
+      `<p class="hint">Stampa il foglio prima della pescata; a fine pescata fotografalo tutto, con le 4 fasce ORA ben visibili.</p>`;
   } else if (sheet.type === "stampa"){
     const adm = sheet.ctx.who === "admin", n = adm ? (M.dati.atleti || []).length : 0;
     body = `<header><h2>${adm ? "Stampa cartellini" : "Stampa cartellino"}</h2>${close}</header>
@@ -3654,6 +3712,8 @@ document.addEventListener("click", async e => {
   if (a === "mc-elimina"){ if (!confirmTap(el, "mc-el", "Tocca di nuovo per eliminarlo")) return; const m = mcStore(); m.cartellini = m.cartellini.filter(x => x.id !== m.attivo); m.attivo = null; mcSave(m); return render(); }
   if (a === "f-del"){ sheet.draft.righe.splice(Number(el.dataset.i), 1); return renderSheet(); }
   if (a === "gps-salva") return gpsSalva();
+  if (a === "picch-apri") return openSheet({ type:"picch", draft:{} });
+  if (a === "carta-apri") return openSheet({ type:"cartaopz", draft:{} });
   if (a === "gps-mappa") return gpsMappa();
   if (a === "map-lay"){ sheet.draft.layer = el.dataset.v; return renderSheet(); }
   if (a === "map-sel"){ const id = el.dataset.id; sheet.draft.sel = sheet.draft.sel === id ? null : id; const big = document.querySelector('[data-mappa="big"]'), r = sheet.draft.pos.find(x => x.id === id);
@@ -3831,6 +3891,8 @@ document.addEventListener("click", async e => {
   }
   if (a === "pick-specie"){ sheet.picker = Number(el.dataset.i); sheet.pickQ = ""; renderSheet(); return; }
   if (a === "pick-back"){ sheet.picker = null; renderSheet(); return; }
+  /* la X sulla specie svuota l'amo: specie, misura e nota; finale e tipo restano come erano */
+  if (a === "p-svuota"){ const p = sheet.draft.prede[Number(el.dataset.i)]; if (p){ p.specieId = ""; p.cm = ""; p.note = ""; p.noteOpen = false; } renderSheet(); return; }
   if (a === "set-specie"){
     const i = sheet.picker, p = sheet.draft.prede[i];
     p.specieId = el.dataset.id;
