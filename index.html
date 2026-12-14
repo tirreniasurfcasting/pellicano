@@ -2051,7 +2051,7 @@ function statsHtml(prova, lanci, membri){
       ${miniSplit("Tipo finale", FIN_TIPO, cnt(x => x.p.finaleTipo)).replace('class="mcard"', 'class="mcard wide"')}
     </div>` : "");
 }
-let vistaSett = "generale";
+let vistaSett = "generale", vistaAtl = "stats";
 function statsPanel(prova, atleti, lanci, sel, action){
   let cl = classifica(prova, atleti, lanci);
   const allen = tipoDi(prova) === "allenamento", sett = !!prova.classificaSettori;
@@ -2072,7 +2072,14 @@ function statsPanel(prova, atleti, lanci, sel, action){
   return `<h3>Classifica${sett && vistaSett !== "generale" ? " settore " + vistaSett : ""}</h3>` + segSett + `<div class="tblwrap"><table class="rank"><thead><tr><th>#</th><th>${prova.formato === "coppia" ? "Coppia" : "Atleta"}</th><th class="r">Catt.</th>${allen ? "" : `<th class="r">Punti</th>`}${sett ? `<th class="r">Pen.</th>` : ""}</tr></thead><tbody>` +
     visti.map((r, i) => `<tr class="${sel===r.id?"sel":""}" data-action="${action}" data-id="${r.id}" tabindex="0" role="button" aria-label="Statistiche di ${esc(r.nome)}"><td>${i+1}</td><td>${esc(r.nome)}${postoTxt(r) || r.societa ? `<br><small class="rk-sub">${[postoTxt(r), r.societa].filter(Boolean).map(esc).join(", ")}</small>` : ""}</td><td class="r">${r.catture}</td>${allen ? "" : `<td class="r">${r.punti}</td>`}${sett ? `<td class="r">${r.pen || "–"}</td>` : ""}</tr>`).join("") +
     `</tbody></table></div><div class="row" style="justify-content:flex-end;margin-top:8px">${share}</div>
-    <label class="field" style="margin-top:18px">Statistiche di<select class="sel" data-change="${action}">${opts}</select></label>` + statsHtml(prova, ls_, sel === "tutti" ? null : (atleti.find(x => x.id === sel) || {}).membri);
+    <label class="field" style="margin-top:18px">${sel === "tutti" ? "Statistiche di" : "Atleta"}<select class="sel" data-change="${action}">${opts}</select></label>` + (() => {
+      const membri = sel === "tutti" ? null : (atleti.find(x => x.id === sel) || {}).membri;
+      if (sel === "tutti") return statsHtml(prova, ls_, null);
+      /* per un atleta scelto: le sue statistiche oppure il suo cartellino, in sola lettura */
+      const seg = `<div class="seg" role="group" aria-label="Cosa vedere" style="margin:4px 0 12px"><button data-action="vista-atl" data-val="stats" aria-pressed="${vistaAtl !== "cart"}">Statistiche</button><button data-action="vista-atl" data-val="cart" aria-pressed="${vistaAtl === "cart"}">Cartellino</button></div>`;
+      if (vistaAtl !== "cart") return seg + statsHtml(prova, ls_, membri);
+      return seg + (ls_.length ? `<p class="hint" style="margin-top:0">Cartellino in sola lettura: ${ls_.length} ${ls_.length === 1 ? "lancio" : "lanci"}, dal più recente.</p>` + lanciHtml(prova, ls_, false, membri) : `<div class="empty"><p>Nessuna cattura registrata.</p></div>`);
+    })();
 }
 /* MyCappotto: cartellino veloce personale, salvato solo su questo telefono */
 /* MyCappotto: cartellini personali per controllare i punteggi, salvati solo su questo telefono */
@@ -3082,7 +3089,7 @@ function viewAtleta(){
   if (A.tab === "risultati"){
     const chiusa = p.stato === "chiusa", tit = chiusa ? "Risultati" : "Classifica in corso";
     if (!A.ris) return brandRow(aRight()) + backHome() + `<h2>${tit}</h2>` + (A.risErr ? msgBox(A.risErr, "warn") : `<p class="hint">Caricamento…</p>`);
-    return brandRow(aRight()) + backHome() + `<h2>${tit}</h2><p class="hint">${chiusa ? `Attività chiusa il ${fmtDate(new Date(A.ris.chiusaIl).toISOString().slice(0,10))}.` : ""}Tocca un atleta per vedere le sue statistiche.</p>` + (chiusa ? "" : aggLine(A.risT, "a-ris-agg")) +
+    return brandRow(aRight()) + backHome() + `<h2>${tit}</h2><p class="hint">${chiusa ? `Attività chiusa il ${fmtDate(new Date(A.ris.chiusaIl).toISOString().slice(0,10))}.` : ""}Tocca un atleta per vedere le sue statistiche e il suo cartellino.</p>` + (chiusa ? "" : aggLine(A.risT, "a-ris-agg")) +
       statsPanel(A.ris.prova, A.ris.atleti, A.ris.lanci, A.risSel, "a-sel");
   }
   const open = p.stato === "aperta";
@@ -3208,9 +3215,9 @@ function renderTabs(){
   if (route.who === "home"){
     items = [["prove","Attività",ICON.flag],["mycappotto","MyCappotto",ICON.camera],["tabella","Punteggi",ICON.table]]; cur = H.tab;
   } else if (route.who === "atleta" && A && !A.join && A.prova){
-    items = [["cartellino","Cartellino",ICON.card],["stats","Statistiche",ICON.stats],["condizioni","Condizioni",ICON.wave]];
+    items = [["cartellino","Cartellino",ICON.card],["stats","Statistiche",ICON.stats]];
     if (A.prova.stato === "chiusa" || A.prova.statsLive) items.push(["risultati", A.prova.stato === "chiusa" ? "Risultati" : "Classifica", ICON.trophy]);
-    items.push(["tabella","Punteggi",ICON.table]); cur = A.tab;
+    items.push(["condizioni","Condizioni",ICON.wave], ["tabella","Punteggi",ICON.table]); cur = A.tab;
   } else if (route.who === "admin" && M){
     items = [["prove","Attività",ICON.flag],["tabella","Punteggi",ICON.table],["admin","Account",ICON.user]]; cur = M.tab;
   }
@@ -3694,6 +3701,7 @@ document.addEventListener("click", async e => {
     closeSheet(); return render();
   }
   if (a === "vista-sett"){ vistaSett = el.dataset.val; render(); return; }
+  if (a === "vista-atl"){ vistaAtl = el.dataset.val === "cart" ? "cart" : "stats"; render(); return; }
   if (a === "stat-chi"){ statChi = el.dataset.val || null; render(); return; }
   if (a === "a-cond"){ A.tab = "condizioni"; render(); window.scrollTo(0,0); return; }
   if (a === "m-cond"){ M.atletaId = null; M.sub = "condizioni"; render(); const sg = document.querySelector(".seg"); if (sg) sg.scrollIntoView({ block:"start" }); return; }
